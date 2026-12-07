@@ -1,0 +1,3672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIAP-JAWA — Presentasi Interaktif Laporan Aksi Perubahan</title>
+  <!-- PDF.js CDN untuk rendering flipbook lokal bebas blokir file:// Chrome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    /* ========================================================================
+       1. DESIGN TOKENS & TIPOGRAFI PROYEKTOR KONTRAS TINGGI (SANS-SERIF TEGAS)
+       ======================================================================== */
+    :root {
+      --keraton-green: #0A2618;
+      --keraton-green-mid: #163D2B;
+      --keraton-green-light: #1F543B;
+      --prada-gold: #C89B1E;
+      --prada-gold-light: #FFD54F;
+      --prada-gold-dark: #8C6808;
+      --ivory-stage: #F6F1E3;
+      --ivory-bg: #FFFDF8;
+      --ivory-card: #FFFFFF;
+      --ivory-muted: #F3ECE0;
+      --soga-red: #8B1E20;
+      --soga-red-light: #FBE9E8;
+      --ink-primary: #111A15;
+      --ink-secondary: #1E2B24;
+      --ink-muted: #3A4A42;
+      --border-subtle: #B9A777;
+      --border-gold: #B8860B;
+      --shadow-card: 0 6px 18px rgba(10, 38, 24, 0.09);
+      --shadow-elevated: 0 12px 32px rgba(10, 38, 24, 0.16);
+      /* Sans-serif tebal agar tajam saat ditembakkan ke layar proyektor */
+      --font-display: 'Segoe UI', Arial, 'Helvetica Neue', system-ui, sans-serif;
+      --font-sans: 'Segoe UI', Arial, 'Helvetica Neue', system-ui, sans-serif;
+      --text-scale: 1;
+    }
+
+    body.large-text-mode {
+      --text-scale: 1.15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--ivory-stage);
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      font-weight: 600;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.laser-pointer-active,
+    body.laser-pointer-active * {
+      cursor: crosshair !important;
+    }
+
+    /* ========================================================================
+       2. KANVAS UTAMA PRESENTASI (LAYAR PENUH PROYEKTOR)
+       ======================================================================== */
+    .deck-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #F8F4E8 0%, #EFE8D6 100%);
+      padding: 8px 10px 58px 10px;
+      transition: background 0.3s ease;
+    }
+
+    body.stage-classic .deck-viewport {
+      background: radial-gradient(circle at 50% 45%, #1B4332 0%, #081810 100%);
+    }
+
+    .slide {
+      position: absolute;
+      width: min(98.5vw, 1500px);
+      height: calc(100vh - 66px);
+      max-height: 880px;
+      background-color: var(--ivory-bg);
+      border-radius: 16px;
+      border: 2.5px solid var(--border-gold);
+      box-shadow: var(--shadow-elevated);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 36px 18px 36px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.994);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 5;
+    }
+
+    .slide.slide-dark {
+      background: linear-gradient(135deg, #0B2619 0%, #153E2B 56%, #0B2619 100%);
+      color: #FFFFFF;
+      border: 2.5px solid var(--prada-gold-light);
+    }
+
+    .kawung-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.02;
+      background-image: radial-gradient(circle at 0 0, transparent 18px, var(--keraton-green) 19px, var(--keraton-green) 21px, transparent 22px),
+                        radial-gradient(circle at 36px 36px, transparent 18px, var(--keraton-green) 19px, var(--keraton-green) 21px, transparent 22px);
+      background-size: 36px 36px;
+      z-index: 0;
+    }
+
+    .slide-dark .kawung-watermark {
+      opacity: 0.055;
+      background-image: radial-gradient(circle at 0 0, transparent 18px, var(--prada-gold-light) 19px, var(--prada-gold-light) 21px, transparent 22px),
+                        radial-gradient(circle at 36px 36px, transparent 18px, var(--prada-gold-light) 19px, var(--prada-gold-light) 21px, transparent 22px);
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ========================================================================
+       3. HEADER SLIDE & TIPOGRAFI BESAR KONTRAS TINGGI UNTUK PROYEKTOR
+       ======================================================================== */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 11px;
+      margin-bottom: 13px;
+      border-bottom: 2.5px solid var(--border-gold);
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: calc(0.88rem * var(--text-scale));
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--soga-red);
+      margin-bottom: 4px;
+    }
+
+    .kicker span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--keraton-green);
+      color: #FFD54F;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: calc(0.82rem * var(--text-scale));
+      font-weight: 800;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: calc(clamp(1.75rem, 2.6vw, 2.35rem) * var(--text-scale));
+      font-weight: 800;
+      color: var(--keraton-green);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .header-badge {
+      background: #FFF9E6;
+      border: 2px solid var(--border-gold);
+      color: var(--keraton-green);
+      font-size: calc(0.86rem * var(--text-scale));
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slide-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .slide-body h3 {
+      font-family: var(--font-display);
+      font-size: calc(1.24rem * var(--text-scale));
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .slide-body p,
+    .slide-body li {
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: calc(1.04rem * var(--text-scale));
+      line-height: 1.52;
+    }
+
+    .slide-body li {
+      margin-bottom: 5px;
+    }
+
+    .slide-body strong {
+      color: #05160E;
+      font-weight: 800;
+    }
+
+    .slide-dark .slide-body p,
+    .slide-dark .slide-body li {
+      color: #FFFFFF;
+    }
+
+    .slide-dark .slide-body strong {
+      color: #FFD54F;
+    }
+
+    /* ========================================================================
+       4. KOMPONEN KARTU, GRID, PIL & TABEL PROYEKTOR TEGAS
+       ======================================================================== */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--ivory-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-gold);
+    }
+
+    .card-gold-top { border-top: 6px solid var(--prada-gold); }
+    .card-green-top { border-top: 6px solid var(--keraton-green); }
+    .card-soga-top { border-top: 6px solid var(--soga-red); }
+
+    .pill {
+      display: inline-block;
+      font-size: calc(0.8rem * var(--text-scale));
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .pill-gold { background: #FFF2B8; color: #4A3500; border: 1.5px solid #B8860B; }
+    .pill-green { background: #DCF0E6; color: #072214; border: 1.5px solid #1E543A; }
+    .pill-soga { background: var(--soga-red-light); color: #751315; border: 1.5px solid #9E2B2D; }
+
+    .keraton-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--ivory-card);
+      border: 2px solid var(--keraton-green);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      font-size: calc(1rem * var(--text-scale));
+    }
+
+    .keraton-table thead th {
+      background: var(--keraton-green);
+      color: #FFD54F;
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 800;
+      font-size: calc(1.02rem * var(--text-scale));
+      border-bottom: 2.5px solid var(--prada-gold);
+    }
+
+    .keraton-table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1.5px solid #CFC19E;
+      color: var(--ink-primary);
+      font-weight: 600;
+      vertical-align: middle;
+      line-height: 1.42;
+    }
+
+    .keraton-table tbody tr:nth-child(even) { background: #FCF9F0; }
+    .keraton-table tbody tr:last-child td { border-bottom: none; }
+    .keraton-table tbody tr:hover { background: #F7EFD8; }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: #E6DEC8;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #C4B48A;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--keraton-green) 0%, var(--prada-gold) 100%);
+      border-radius: 999px;
+    }
+
+    /* ========================================================================
+       5. BILAH NAVIGASI BAWAH, TIMER 10 MENIT MENGAMBANG & MODAL
+       ======================================================================== */
+    .control-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 38, 24, 0.96);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--prada-gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+      color: var(--ivory-bg);
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 213, 79, 0.42);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: var(--prada-gold-light);
+      color: var(--keraton-green);
+      border-color: var(--prada-gold-light);
+    }
+
+    .slide-counter {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--prada-gold-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .slide-counter:hover {
+      border-color: var(--border-gold);
+      background: rgba(212, 175, 55, 0.16);
+    }
+
+    /* Widget Hitung Mundur 10 Menit di Ruang Kosong Kanan Bawah (Selalu di Atas Modal) */
+    .timer-widget {
+      position: fixed;
+      bottom: 14px;
+      right: 24px;
+      z-index: 12000;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 38, 24, 0.96);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--prada-gold-light);
+      color: #FFFFFF;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      transition: all 0.3s ease;
+    }
+
+    .timer-widget.warning {
+      background: #8B6508;
+      border-color: #FFD700;
+      color: #FFFFFF;
+      animation: pulseTimerWarn 1.2s infinite;
+    }
+
+    .timer-widget.critical {
+      background: var(--soga-red);
+      border-color: #FF8787;
+      color: #FFFFFF;
+      animation: pulseTimerCrit 0.8s infinite;
+    }
+
+    .timer-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.4);
+      color: var(--prada-gold-light);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      line-height: 1;
+    }
+
+    .timer-btn:hover {
+      background: rgba(212, 175, 55, 0.3);
+    }
+
+    /* Toast Notifikasi Timer */
+    .timer-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130px);
+      z-index: 12500;
+      background: var(--keraton-green);
+      color: #FFFFFF;
+      border: 2px solid var(--prada-gold-light);
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .timer-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .timer-toast.toast-critical {
+      background: var(--soga-red);
+      border-color: var(--prada-gold-light);
+    }
+
+    @keyframes pulseTimerWarn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    @keyframes pulseTimerCrit { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    /* Modal Backdrop & Panel */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 18, 12, 0.82);
+      backdrop-filter: blur(5px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer-panel {
+      width: min(96vw, 1120px);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--ivory-bg);
+      border: 2.5px solid var(--prada-gold);
+      border-radius: 18px;
+      padding: 24px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .drawer-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-item:hover,
+    .drawer-item.current {
+      border-color: var(--prada-gold-dark);
+      background: #FBF5E6;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: #FFFFFF;
+      color: var(--keraton-green);
+      border: 2px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--keraton-green);
+      color: var(--prada-gold-light);
+      border-color: var(--keraton-green);
+    }
+
+    /* Majalah Flip-Book 2 Halaman */
+    .flipbook-stage {
+      perspective: 1800px;
+      background: radial-gradient(circle at 50% 50%, #1B4332 0%, #0A1F15 100%);
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid var(--border-gold);
+    }
+
+    .flipbook-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #FAF8F2;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      min-height: 410px;
+      position: relative;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+
+    .flipbook-spread.flipping-next { transform: rotateY(-5deg) scale(0.985); opacity: 0.72; }
+    .flipbook-spread.flipping-prev { transform: rotateY(5deg) scale(0.985); opacity: 0.72; }
+
+    .flip-page {
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(15, 42, 29, 0.12);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EE 100%);
+    }
+
+    .flip-page:last-child { border-right: none; }
+    .flip-page-cover { background: linear-gradient(145deg, #0F2A1D 0%, #1B4332 65%, #0C2318 100%); color: #FFFFFF; }
+
+    /* Laser Pointer Dot Mengambang */
+    .laser-dot {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FF3B30 0%, rgba(255, 59, 48, 0.55) 55%, transparent 100%);
+      box-shadow: 0 0 14px #FF3B30, 0 0 26px #FF3B30;
+      pointer-events: none;
+      z-index: 15000;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    body.laser-pointer-active .laser-dot {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 16px; }
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .header-badge { display: none; }
+      .flipbook-spread { grid-template-columns: 1fr; }
+      .timer-widget { bottom: 60px; right: 12px; }
+    }
+
+    /* ========================================================================
+       6. ATURAN CETAK LANSKAP A4 BERSIH (TANPA KONTROL MENGAMBANG & LOGO)
+       ======================================================================== */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+      }
+      .deck-viewport {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+      }
+      .slide {
+        display: flex !important;
+        flex-direction: column !important;
+        position: relative !important;
+        inset: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 188mm !important;
+        min-height: 188mm !important;
+        max-height: 188mm !important;
+        margin: 0 0 10mm 0 !important;
+        padding: 18px 28px 16px 28px !important;
+        overflow: visible !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        box-shadow: none !important;
+      }
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+        margin-bottom: 0 !important;
+      }
+      .slide-body { overflow: visible !important; }
+      .control-bar, .drawer-backdrop, .timer-widget, .timer-toast, .laser-dot {
+        display: none !important;
+      }
+    }
+
+    /* ========================================================================
+       7. HALAMAN SAMPUL PEMBUKA (SPLASH LOGO: LAN RI, BERAKHLAK, BANDIKLAT, DISBUD)
+       ======================================================================== */
+    .splash-cover-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 6000;
+      background: radial-gradient(circle at 50% 38%, #163D2B 0%, #0A2618 65%, #05160E 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px 24px 32px;
+      color: #FFFFFF;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.42s ease, visibility 0.42s ease, transform 0.42s ease;
+      overflow-y: auto;
+    }
+
+    .splash-cover-overlay.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+    }
+
+    .splash-top-logos {
+      width: min(96vw, 1340px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      z-index: 2;
+    }
+
+    .logo-slot-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 2.5px solid var(--prada-gold-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-height: 112px;
+    }
+
+    .logo-slot-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(255, 213, 79, 0.28);
+    }
+
+    .logo-slot-card img.uploaded-logo-img {
+      max-height: 64px;
+      max-width: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .logo-slot-hint {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(10, 38, 24, 0.1);
+      color: var(--keraton-green);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .splash-hero-box {
+      width: min(94vw, 940px);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(10, 38, 24, 0.85) 100%);
+      border: 3px solid var(--prada-gold-light);
+      border-radius: 24px;
+      padding: 24px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+      z-index: 2;
+      margin: 10px 0;
+    }
+
+    .hero-emblem-frame {
+      width: 232px;
+      height: 232px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 35% 30%, #FFFDF8 0%, #F4E9CE 100%);
+      border: 4px solid var(--prada-gold-light);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.48), 0 0 0 7px rgba(255, 213, 79, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      cursor: pointer;
+      position: relative;
+      margin-bottom: 14px;
+      transition: transform 0.22s ease;
+    }
+
+    .hero-emblem-frame:hover {
+      transform: scale(1.03);
+    }
+
+    .hero-emblem-frame img.uploaded-hero-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: none;
+      border-radius: 18px;
+    }
+
+    .splash-enter-btn {
+      background: linear-gradient(135deg, #FFE066 0%, #D4AF37 55%, #B8860B 100%);
+      color: #081F13;
+      border: 2.5px solid #FFF8DC;
+      border-radius: 999px;
+      padding: 14px 44px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.42);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .splash-enter-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 38px rgba(255, 213, 79, 0.58);
+    }
+
+    @media (max-width: 900px) {
+      .splash-top-logos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero-emblem-frame {
+        width: 170px;
+        height: 170px;
+      }
+    }
+
+    @media print {
+      .splash-cover-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="laser-dot" id="laserDot"></div>
+
+  <!-- ========================================================================
+       HALAMAN SAMPUL PEMBUKA (JAJARAN 4 LOGO INSTANSI + LOGO UTAMA BESAR + ENTER)
+       ======================================================================== -->
+  <section class="splash-cover-overlay" id="splashCoverOverlay" aria-label="Halaman Sampul Pembuka Logo Instansi">
+    <div class="kawung-watermark"></div>
+
+    <!-- Input File Tersembunyi untuk Unggah Logo Instansi & Logo Utama Tengah -->
+    <input type="file" id="splashLogoUploadInput" accept="image/*" style="display:none;" onchange="handleSplashLogoFileChange(event)">
+
+    <!-- Bilah Atas Sampul: Identitas Kegiatan & Tombol Simpan Permanen Logo di Pojok Kanan Atas -->
+    <div style="width:min(96vw,1340px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;z-index:2;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="btnSplashFullscreen" class="nav-btn" style="background:rgba(255,213,79,0.22);border:1.5px solid var(--prada-gold-light);color:var(--prada-gold-light);font-weight:800;" onclick="toggleFullScreenMode()">
+          ⛶ Layar Penuh
+        </button>
+        <span style="font-size:0.84rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--prada-gold-light);">
+          🏛 Pemerintah Daerah Istimewa Yogyakarta • Diklat PKP Angkatan III Tahun 2026
+        </span>
+      </div>
+      <button type="button" class="nav-btn" style="background:rgba(255,213,79,0.22);border:1.5px solid var(--prada-gold-light);color:var(--prada-gold-light);font-weight:800;" onclick="lockAndDownloadPermanentLogosHtml()">
+        💾 Tanam Semua Logo Permanen (.html)
+      </button>
+    </div>
+
+    <!-- Baris Atas: 4 Logo Instansi Berjajar (LAN RI, BerAKHLAK, Bandiklat DIY, Dinas Kebudayaan DIY) -->
+    <div class="splash-top-logos">
+      <!-- 1. Logo LAN RI -->
+      <div class="logo-slot-card" onclick="triggerSplashLogoUpload('lan')" title="Klik untuk mengganti dengan file gambar Logo LAN RI">
+        <span class="logo-slot-hint">✎ Ganti Logo</span>
+        <img id="splashImg_lan" class="uploaded-logo-img" alt="Logo LAN RI">
+        <div id="splashDefault_lan" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" fill="#0B3B60" stroke="#D4AF37" stroke-width="3"/>
+            <polygon points="32,10 49,24 43,48 21,48 15,24" fill="none" stroke="#FFD54F" stroke-width="2.5"/>
+            <text x="32" y="36" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="bold">LAN RI</text>
+          </svg>
+          <div style="font-size:0.86rem;font-weight:800;color:#0B3B60;line-height:1.2;">LEMBAGA ADMINISTRASI NEGARA</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#475569;">Republik Indonesia</div>
+        </div>
+      </div>
+
+      <!-- 2. Logo BerAKHLAK & Bangga Melayani Bangsa -->
+      <div class="logo-slot-card" onclick="triggerSplashLogoUpload('berakhlak')" title="Klik untuk mengganti dengan file gambar Logo BerAKHLAK">
+        <span class="logo-slot-hint">✎ Ganti Logo</span>
+        <img id="splashImg_berakhlak" class="uploaded-logo-img" alt="Logo BerAKHLAK">
+        <div id="splashDefault_berakhlak" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#1D4ED8 0%,#DC2626 100%);color:#FFFFFF;padding:6px 15px;border-radius:10px;font-size:1.08rem;font-weight:900;letter-spacing:0.03em;">
+            BerAKHLAK
+          </div>
+          <div style="font-size:0.8rem;font-weight:800;color:#991B1B;line-height:1.2;">BANGGA MELAYANI BANGSA</div>
+          <div style="font-size:0.71rem;font-weight:700;color:#475569;">Core Values ASN</div>
+        </div>
+      </div>
+
+      <!-- 3. Logo Bandiklat DIY -->
+      <div class="logo-slot-card" onclick="triggerSplashLogoUpload('bandiklat')" title="Klik untuk mengganti dengan file gambar Logo Bandiklat DIY">
+        <span class="logo-slot-hint">✎ Ganti Logo</span>
+        <img id="splashImg_bandiklat" class="uploaded-logo-img" alt="Logo Bandiklat DIY">
+        <div id="splashDefault_bandiklat" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M14 10 H50 V34 C50 47 32 56 32 56 C32 56 14 47 14 34 Z" fill="#0A2618" stroke="#D4AF37" stroke-width="3"/>
+            <text x="32" y="34" text-anchor="middle" fill="#FFD54F" font-family="Arial, sans-serif" font-size="11" font-weight="bold">DIY</text>
+          </svg>
+          <div style="font-size:0.86rem;font-weight:800;color:var(--keraton-green);line-height:1.2;">BADAN PENDIDIKAN DAN PELATIHAN</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#475569;">Daerah Istimewa Yogyakarta</div>
+        </div>
+      </div>
+
+      <!-- 4. Logo Dinas Kebudayaan (Kundha Kabudayan) DIY -->
+      <div class="logo-slot-card" onclick="triggerSplashLogoUpload('disbud')" title="Klik untuk mengganti dengan file gambar Logo Dinas Kebudayaan DIY">
+        <span class="logo-slot-hint">✎ Ganti Logo</span>
+        <img id="splashImg_disbud" class="uploaded-logo-img" alt="Logo Dinas Kebudayaan DIY">
+        <div id="splashDefault_disbud" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="8" y="8" width="48" height="48" rx="12" fill="#7A2021" stroke="#FFD54F" stroke-width="3"/>
+            <text x="32" y="38" text-anchor="middle" fill="#FFD54F" font-family="serif" font-size="22" font-weight="bold">꧄</text>
+          </svg>
+          <div style="font-size:0.84rem;font-weight:800;color:#7A2021;line-height:1.2;">DINAS KEBUDAYAAN</div>
+          <div style="font-size:0.72rem;font-weight:700;color:#475569;">(Kundha Kabudayan) DIY</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tengah: Ekspose Logo Utama Lebih Besar di Tengah (232px x 232px) -->
+    <div class="splash-hero-box">
+      <div class="hero-emblem-frame" onclick="triggerSplashLogoUpload('hero')" title="Klik untuk mengganti dengan file Logo Utama SIAP-JAWA / Lambang Daerah DIY">
+        <span class="logo-slot-hint" style="top:8px;right:10px;">✎ Ganti Logo Utama</span>
+        <img id="splashImg_hero" class="uploaded-hero-img" alt="Logo Utama SIAP-JAWA">
+        <div id="splashDefault_hero" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <svg width="118" height="118" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroShieldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0A2618"/>
+                <stop offset="100%" stop-color="#1E543A"/>
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#heroShieldGrad)" stroke="#C89B1E" stroke-width="5"/>
+            <circle cx="60" cy="60" r="45" fill="none" stroke="#FFD54F" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="60" y="55" text-anchor="middle" fill="#FFD54F" font-family="serif" font-size="25" font-weight="bold">ꦲꦏ꧀ꦱꦫꦗꦮ</text>
+            <text x="60" y="80" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="14" font-weight="900" letter-spacing="1.5">SIAP-JAWA</text>
+          </svg>
+          <span style="font-size:0.78rem;font-weight:800;color:var(--keraton-green);margin-top:6px;letter-spacing:0.05em;">STANDAR UNICODE &amp; SNI</span>
+        </div>
+      </div>
+
+      <h1 style="font-family:var(--font-display);font-size:clamp(2.2rem,3.8vw,3.2rem);font-weight:900;color:#FFFFFF;line-height:1.08;letter-spacing:0.02em;margin-bottom:6px;">
+        SIAP-JAWA
+      </h1>
+      <p style="font-size:clamp(1.08rem,1.65vw,1.38rem);font-weight:800;color:var(--prada-gold-light);line-height:1.32;margin-bottom:8px;">
+        Sistem Uji Kemahiran Bahasa dan Aksara Jawa Terstandar
+      </p>
+      <p style="font-size:0.98rem;font-weight:600;color:#E6F2EC;margin-bottom:18px;">
+        <strong>Setya Amrih Prasaja, S.S., M.Pd.</strong> • NDH 33 • Kepala Seksi Bahasa dan Sastra Dinas Kebudayaan DIY
+      </p>
+
+      <!-- Tombol Utama ENTER ke Slide 1 -->
+      <button type="button" class="splash-enter-btn" onclick="enterPresentationFromSplash()">
+        <span>MASUK KE SLIDE 1</span>
+        <span style="font-size:1.3rem;">➔</span>
+      </button>
+    </div>
+
+    <div style="font-size:0.8rem;font-weight:700;color:#D8E8DF;text-align:center;z-index:2;">
+      💡 Klik pada masing-masing kotak logo (LAN RI, BerAKHLAK, Bandiklat DIY, Dinas Kebudayaan DIY, maupun Logo Utama Tengah) untuk memasang file logo PNG/SVG asli Anda
+    </div>
+  </section>
+
+  <div class="deck-viewport" id="deckViewport">
+
+    <!-- ======================================================================
+         SLIDE 01: HALAMAN SAMPUL JUDUL UTAMA (01 / 17)
+         ====================================================================== -->
+    <section class="slide slide-dark active" data-title="01. Sampul Utama SIAP-JAWA">
+      <div class="kawung-watermark"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid rgba(255,213,79,0.45);padding-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--prada-gold-light);">
+          01 • Pemerintah Daerah Istimewa Yogyakarta • Diklat PKP Angkatan III 2026
+        </span>
+        <span style="font-size:0.86rem;font-weight:700;color:#FFFFFF;">
+          Dinas Kebudayaan (Kundha Kabudayan) DIY
+        </span>
+      </div>
+
+      <div class="slide-body" style="justify-content:space-between;padding-top:12px;">
+        <div>
+          <div style="display:inline-block;background:rgba(255,213,79,0.18);border:2px solid var(--prada-gold-light);color:var(--prada-gold-light);padding:6px 18px;border-radius:999px;font-size:0.88rem;font-weight:800;letter-spacing:0.08em;margin-bottom:14px;">
+            LAPORAN AKSI PERUBAHAN
+          </div>
+          <h1 style="font-family:var(--font-display);font-size:clamp(2.5rem,4.2vw,3.6rem);font-weight:900;color:#FFFFFF;line-height:1.06;margin-bottom:10px;">
+            SIAP-JAWA
+          </h1>
+          <p style="font-size:clamp(1.25rem,2vw,1.68rem);font-weight:800;color:var(--prada-gold-light);line-height:1.3;max-width:960px;margin-bottom:10px;">
+            Sistem Uji Kemahiran Bahasa dan Aksara Jawa Terstandar
+          </p>
+          <p style="font-size:1.02rem;color:#E6F2EC;max-width:920px;line-height:1.48;">
+            Transformasi Evaluasi Pembinaan Bahasa dan Aksara Jawa Berbasis <em>Computer-Based Test</em> (CBT) Patuh Standar <strong>Unicode U+A980–A9DF</strong>, <strong>SNI 9047:2021</strong>, dan <strong>SNI 9048:2021</strong>.
+          </p>
+        </div>
+
+        <!-- Kotak Identitas Project Leader, Penguji, Mentor & Coach -->
+        <div style="background:rgba(255,255,255,0.09);border:2px solid rgba(255,213,79,0.65);border-radius:16px;padding:16px 24px;display:grid;grid-template-columns:1fr 1.35fr;gap:22px;margin:10px 0;">
+          <div>
+            <div style="font-size:0.82rem;font-weight:800;letter-spacing:0.06em;color:var(--prada-gold-light);margin-bottom:4px;">
+              PROJECT LEADER / REFORMER
+            </div>
+            <div style="font-size:1.32rem;font-weight:800;color:#FFFFFF;line-height:1.25;">
+              Setya Amrih Prasaja, S.S., M.Pd.
+            </div>
+            <div style="font-size:0.96rem;font-weight:700;color:#D4E7DD;margin-top:4px;">
+              NDH 33 • Kepala Seksi Bahasa dan Sastra
+            </div>
+          </div>
+          <div style="border-left:1.5px solid rgba(255,213,79,0.4);padding-left:20px;">
+            <div style="font-size:0.82rem;font-weight:800;letter-spacing:0.06em;color:var(--prada-gold-light);margin-bottom:4px;">
+              PENGUJI, MENTOR &amp; COACH
+            </div>
+            <div style="font-size:1.06rem;font-weight:800;color:#FFFFFF;line-height:1.38;">
+              Tri Agus Nugroho, S.Sos., M.Sc. <span style="color:var(--prada-gold-light);font-weight:700;">(Penguji)</span><br>
+              Suwarto, S.Sos <span style="color:#D4E7DD;font-weight:700;">(Mentor)</span> • Dr. Wahyu Riawanti, S.Pt., M.P. <span style="color:#D4E7DD;font-weight:700;">(Coach)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pemutar Audio Musik Latar Sampul (100% Offline dengan Pengatur Volume) -->
+        <div style="background:rgba(6,22,14,0.75);border:1.5px solid rgba(255,213,79,0.5);border-radius:12px;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" id="coverAudioToggleBtn" class="nav-btn" style="background:var(--prada-gold-light);color:var(--keraton-green);font-weight:800;" onclick="toggleCoverAudio()">
+              ▶ Putar Musik Latar
+            </button>
+            <input type="file" id="coverAudioFileInput" accept="audio/*" style="display:none;" onchange="loadCoverAudioFile(event)">
+            <button type="button" class="nav-btn" onclick="document.getElementById('coverAudioFileInput').click()">
+              🎵 Pilih File MP3
+            </button>
+            <span id="coverAudioStatusLabel" style="font-size:0.86rem;font-weight:700;color:#E6F2EC;">
+              Gending / Instrumen Latar (Siap Diputar Offline)
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" id="coverAudioMuteBtn" class="nav-btn" onclick="toggleCoverAudioMute()">🔊</button>
+            <input type="range" id="coverAudioVolumeSlider" min="0" max="1" step="0.05" value="0.65" oninput="setCoverAudioVolume(this.value)" style="width:96px;accent-color:#FFD54F;cursor:pointer;">
+            <span id="coverAudioVolumePct" style="font-size:0.82rem;font-weight:800;color:var(--prada-gold-light);min-width:38px;">65%</span>
+          </div>
+          <audio id="coverBgAudio" loop preload="none"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 2: LATAR BELAKANG & URGENSI PERUBAHAN
+         ====================================================================== -->
+    <section class="slide" data-title="02. Latar Belakang & Urgensi">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>02</span> Diagnostik Organisasi &amp; Kesenjangan Kinerja</div>
+          <h2 class="slide-title">Latar Belakang &amp; Urgensi Aksi Perubahan</h2>
+        </div>
+        <span class="header-badge">Perda Istimewa No. 2/2017 &amp; Pergub 70/2019</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:8px;">KONDISI SAAT INI (DAS SEIN)</span>
+            <h3 style="color:var(--soga-red);">Belum Ada Instrumen Uji Kemahiran Terstandar</h3>
+            <ul style="padding-left:20px;">
+              <li>Pembinaan bahasa &amp; aksara Jawa belum memiliki alat ukur psikometris baku untuk memetakan tingkat kemahiran ASN, pendidik, maupun pelajar.</li>
+              <li>Penggunaan fon aksara Jawa di ranah digital masih terfragmentasi (non-Unicode / <em>legacy font</em>) sehingga sulit terindeks ekosistem digital global.</li>
+              <li>Belum tersedianya sertifikasi atau rapor kemahiran resmi berbahasa dan beraksara Jawa di Daerah Istimewa Yogyakarta.</li>
+            </ul>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:8px;">KONDISI YANG DIHARAPKAN (DAS SOLLEN)</span>
+            <h3 style="color:var(--keraton-green);">Terwujudnya Platform Asesmen Digital SIAP-JAWA</h3>
+            <ul style="padding-left:20px;">
+              <li>Tersedianya sistem uji kemahiran berbasis komputer (<strong>CBT</strong>) setara UKBI/TOEFL untuk bahasa dan aksara Jawa yang terstandar dan akuntabel.</li>
+              <li>Penerapan penuh <strong>Unicode Blok U+A980–U+A9DF</strong>, <strong>SNI 9047:2021</strong>, dan <strong>SNI 9048:2021</strong> dalam setiap butir soal dan papan ketik uji.</li>
+              <li>Peta data empiris capaian kemahiran untuk dasar kebijakan pembinaan kebudayaan berbasis bukti (<em>evidence-based policy</em>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card card-gold-top" style="background:linear-gradient(90deg,#F7EFE0 0%,#FFFFFF 100%);padding:14px 20px;">
+          <div style="font-size:0.86rem;font-weight:800;text-transform:uppercase;color:var(--keraton-green);margin-bottom:4px;">
+            Hasil Analisis USG (Urgency, Seriousness, Growth) — Masalah Prioritas Utama (Skor 15/15)
+          </div>
+          <p>
+            <strong>“Belum tersedianya sistem dan instrumen uji kemahiran bahasa dan aksara Jawa yang terstandar, terukur, dan terintegrasi secara digital di Dinas Kebudayaan (Kundha Kabudayan) DIY.”</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 03: TUJUAN & MANFAAT AKSI PERUBAHAN
+         ====================================================================== -->
+    <section class="slide" data-title="03. Tujuan & Manfaat Perubahan">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>03</span> Peta Jalan Capaian &amp; Dampak Strategis</div>
+          <h2 class="slide-title">Tujuan &amp; Manfaat Aksi Perubahan SIAP-JAWA</h2>
+        </div>
+        <span class="header-badge">Pendek • Menengah • Panjang</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card card-gold-top" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="pill pill-gold" style="margin-bottom:8px;">JANGKA PENDEK (60 HARI)</span>
+              <h3 style="color:var(--keraton-green);">Purwarupa CBT &amp; Uji Coba Terbatas</h3>
+              <ul style="padding-left:20px;">
+                <li>Terbentuknya Tim Efektif, Juknis, dan bank soal tervalidasi 4 sesi uji.</li>
+                <li>Beroperasinya platform CBT <strong>SIAP-JAWA</strong> patuh Unicode &amp; SNI.</li>
+                <li>Terlaksananya uji coba terbatas pada <strong>252 peserta</strong> (Siswa, MGMP SMP &amp; SMA/SMK).</li>
+              </ul>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1.5px solid var(--border-subtle);font-size:0.88rem;font-weight:800;color:#6E5104;">
+              ✓ Realisasi 100% Masa Habituasi
+            </div>
+          </div>
+
+          <div class="card card-green-top" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="pill pill-green" style="margin-bottom:8px;">JANGKA MENENGAH (6 – 12 BULAN)</span>
+              <h3 style="color:var(--keraton-green);">Pelembagaan Regulasi &amp; Ekspansi</h3>
+              <ul style="padding-left:20px;">
+                <li>Penetapan SK Kepala Dinas / Pergub DIY tentang Standar Uji Kemahiran.</li>
+                <li>Pengayaan bank soal menjadi 1.000+ butir terkalibrasi psikometris.</li>
+                <li>Perluasan uji bagi ASN Pemda DIY, Pamong Kalurahan, dan Pendamping Budaya.</li>
+              </ul>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1.5px solid var(--border-subtle);font-size:0.88rem;font-weight:800;color:var(--keraton-green);">
+              Target: Implementasi Penuh 2027
+            </div>
+          </div>
+
+          <div class="card card-soga-top" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <span class="pill pill-soga" style="margin-bottom:8px;">JANGKA PANJANG (1 – 3 TAHUN)</span>
+              <h3 style="color:var(--soga-red);">Paspor Kompetensi &amp; Unicode Global</h3>
+              <ul style="padding-left:20px;">
+                <li>Sertifikat SIAP-JAWA sebagai portofolio kompetensi SDM kebudayaan &amp; pendidikan.</li>
+                <li>Replikasi ekosistem ke Jawa Tengah, Jawa Timur, dan diaspora Jawa.</li>
+                <li>Dukungan kenaikan status aksara Jawa ke <strong>Tabel 5 Unicode</strong>.</li>
+              </ul>
+            </div>
+            <div style="margin-top:10px;padding-top:8px;border-top:1.5px solid var(--border-subtle);font-size:0.88rem;font-weight:800;color:var(--soga-red);">
+              Visi: Rujukan Nasional &amp; Global
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--ivory-muted);padding:12px 18px;">
+          <p>
+            <strong>Manfaat Lintas Pemangku Kepentingan:</strong> (1) <strong>Pemerintah DIY:</strong> kebijakan pembinaan budaya berbasis data empiris; (2) <strong>Guru &amp; Akademisi:</strong> peta diagnostik pendalaman &amp; pengayaan kompetensi; (3) <strong>Masyarakat &amp; Generasi Muda:</strong> kedaulatan aksara Jawa di ruang digital.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 04: RUANG LINGKUP & TAHAPAN MILESTONE
+         ====================================================================== -->
+    <section class="slide" data-title="04. Ruang Lingkup & Milestone">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>04</span> Manajemen Pelaksanaan Aksi Perubahan</div>
+          <h2 class="slide-title">Ruang Lingkup &amp; 4 Tahapan Milestone Pelaksanaan</h2>
+        </div>
+        <span class="header-badge">Realisasi 100% Tepat Waktu</span>
+      </div>
+
+      <div class="slide-body">
+        <table class="keraton-table">
+          <thead>
+            <tr>
+              <th style="width:18%;">Tahapan</th>
+              <th style="width:36%;">Ruang Lingkup Kegiatan Utama</th>
+              <th style="width:30%;">Output Terukur (Evidence)</th>
+              <th style="width:16%;">Capaian</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tahap 1</strong><br>Persiapan &amp; Tim Efektif</td>
+              <td>Konsultasi Mentor &amp; Coach, pembentukan Tim Efektif lintas pokja, dan penyusunan rencana kerja aksi perubahan.</td>
+              <td>SK Tim Efektif, Notula Konsultasi Mentor, Dokumen Rencana Aksi.</td>
+              <td><span class="pill pill-green">✓ 100% Selesai</span></td>
+            </tr>
+            <tr>
+              <td><strong>Tahap 2</strong><br>Bank Soal &amp; Standar CBT</td>
+              <td>Penyusunan Juknis, penulisan butir soal 4 sesi uji, telaah pakar FIB UGM &amp; Balai Bahasa, serta integrasi papan ketik SNI 9048:2021.</td>
+              <td>Pedoman Teknis (Juknis), Bank Soal Tervalidasi, Aplikasi Web CBT.</td>
+              <td><span class="pill pill-green">✓ 100% Selesai</span></td>
+            </tr>
+            <tr>
+              <td><strong>Tahap 3</strong><br>Uji Coba &amp; Evaluasi</td>
+              <td>Pelaksanaan uji coba terbatas pada <strong>252 peserta terdaftar</strong> (211 hadir) di 5 Kab/Kota DIY serta analisis statistik skor.</td>
+              <td>Berita Acara Uji Coba, Rekap Skor Empiris 3 Kohort, Video Dokumentasi.</td>
+              <td><span class="pill pill-green">✓ 100% Selesai</span></td>
+            </tr>
+            <tr>
+              <td><strong>Tahap 4</strong><br>Replikasi &amp; Keberlanjutan</td>
+              <td>Gelar wicara (podcast) diseminasi, penggalangan dukungan mitra strategis, dan penandatanganan Komitmen Tindak Lanjut (SKP).</td>
+              <td>Komitmen Resmi Kadis Kebudayaan DIY, Komitmen Mitra Replikasi.</td>
+              <td><span class="pill pill-gold">✓ Tuntas &amp; Siap</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 05: ARSITEKTUR & STANDAR TEKNIS SIAP-JAWA
+         ====================================================================== -->
+    <section class="slide" data-title="05. Arsitektur & Standar Teknis">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>05</span> Kepatuhan Standar Nasional &amp; Global</div>
+          <h2 class="slide-title">Arsitektur Psikometris &amp; Standar Teknis SIAP-JAWA</h2>
+        </div>
+        <span class="header-badge">Skor 0–600 • 5 Jenjang Kemahiran</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">SESI 1 • MENYIMAK</span>
+            <h3 style="color:var(--keraton-green);">1. Nyemak</h3>
+            <p>Mengukur pemahaman wacana lisan autentik, ketepatan <em>undha-usuk basa</em> (Ngoko, Krama, Bagongan), dan kosakata budaya Yogyakarta.</p>
+          </div>
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">SESI 2 • TATA BAHASA</span>
+            <h3 style="color:var(--keraton-green);">2. Paramasastra</h3>
+            <p>Menguji struktur gramatikal bahasa Jawa, unggah-ungguh, serta kaidah ortografi aksara Jawa sesuai <strong>Paugeran Prasaja KAJ 2021</strong>.</p>
+          </div>
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">SESI 3 • MEMBACA</span>
+            <h3 style="color:var(--keraton-green);">3. Maos</h3>
+            <p>Mengukur pemahaman bacaan beraksara Jawa (<strong>Unicode U+A980–U+A9DF</strong>) dan Latin dari khazanah sastra, sejarah, serta dokumen budaya DIY.</p>
+          </div>
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:6px;">SESI 4 • MENULIS DIGITAL</span>
+            <h3 style="color:var(--soga-red);">4. Nyerat</h3>
+            <p>Menguji keterampilan mengetik aksara Jawa digital pada papan ketik virtual terstandar <strong>SNI 9048:2021</strong> &amp; fon <strong>SNI 9047:2021</strong>.</p>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--ivory-card);padding:13px 18px;">
+          <div style="font-size:0.86rem;font-weight:800;text-transform:uppercase;color:var(--keraton-green);margin-bottom:8px;">
+            Pemetaan 5 Jenjang Predikat Kemahiran SIAP-JAWA (Rentang Skor 0 – 600)
+          </div>
+          <div class="grid-5" style="gap:10px;">
+            <div style="background:#FBE9E8;border-radius:10px;padding:10px 12px;border:1.5px solid #B54345;">
+              <strong style="font-size:0.94rem;color:var(--soga-red);">1. Purwa (0–200)</strong>
+              <div style="font-size:0.84rem;color:var(--ink-primary);margin-top:3px;">Pemula • Butuh Pendalaman</div>
+            </div>
+            <div style="background:#FFF6D6;border-radius:10px;padding:10px 12px;border:1.5px solid #C89B1E;">
+              <strong style="font-size:0.94rem;color:#5E4500;">2. Pratama (201–300)</strong>
+              <div style="font-size:0.84rem;color:var(--ink-primary);margin-top:3px;">Dasar • Kategori Aman</div>
+            </div>
+            <div style="background:#E6F4EC;border-radius:10px;padding:10px 12px;border:1.5px solid #1E543A;">
+              <strong style="font-size:0.94rem;color:var(--keraton-green);">3. Madya (301–420)</strong>
+              <div style="font-size:0.84rem;color:var(--ink-primary);margin-top:3px;">Menengah • Siap Pengayaan</div>
+            </div>
+            <div style="background:#D9EDE3;border-radius:10px;padding:10px 12px;border:1.5px solid #0A2618;">
+              <strong style="font-size:0.94rem;color:var(--keraton-green);">4. Utama (421–520)</strong>
+              <div style="font-size:0.84rem;color:var(--ink-primary);margin-top:3px;">Lanjut • Calon Kurator</div>
+            </div>
+            <div style="background:#0A2618;border-radius:10px;padding:10px 12px;color:#FFFFFF;">
+              <strong style="font-size:0.94rem;color:var(--prada-gold-light);">5. Mahir (521–600)</strong>
+              <div style="font-size:0.84rem;color:#FFFFFF;margin-top:3px;">Unggul • Rujukan &amp; Ahli</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 06: JEJARING KOLABORASI & DUKUNGAN STAKEHOLDER
+         ====================================================================== -->
+    <section class="slide" data-title="06. Jejaring Kolaborasi & Stakeholder">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>06</span> Arsitektur Justifikasi Empat Pilar</div>
+          <h2 class="slide-title">Jejaring Kolaborasi &amp; Dukungan Pemangku Kepentingan</h2>
+        </div>
+        <span class="header-badge">Legitimasi Lintas Otoritas</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">PILAR 1 • KULTURAL &amp; KELEMBAGAAN</span>
+            <h3 style="color:var(--keraton-green);">Karaton Ngayogyakarta &amp; Dinas Kebudayaan DIY</h3>
+            <p>Dukungan penuh <strong>GKR Mangkubumi</strong> (Penghageng Kawedanan Hageng Punakawan Datu Dana Suyasa) dan <strong>Dian Lakshmi Pratiwi, S.S., M.A.</strong> (Kadis Kebudayaan DIY) sebagai payung legitimasi pelestarian bahasa dan aksara Jawa.</p>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">PILAR 2 • OTORITAS AKADEMIK &amp; KEBAHASAAN</span>
+            <h3 style="color:var(--keraton-green);">Jurusan Bahasa, Sastra &amp; Budaya Jawa FIB UGM &amp; Balai Bahasa DIY</h3>
+            <p>Menjamin validitas isi (<em>content validity</em>), ketepatan <em>undha-usuk basa</em>, serta keselarasan kaidah penulisan sesuai <strong>Paugeran Prasaja Kongres Aksara Jawa I 2021</strong>.</p>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">PILAR 3 • STANDAR DIGITAL &amp; APARATUR</span>
+            <h3 style="color:var(--keraton-green);">PANDI, Badan Diklat DIY &amp; Dinas Dikpora DIY</h3>
+            <p><strong>PANDI</strong> mengawal ekosistem digital berbasis <strong>Unicode &amp; SNI</strong>; <strong>Bandiklat DIY</strong> dan <strong>Dikpora DIY</strong> mendukung integrasi pengembangan kompetensi ASN dan satuan pendidikan.</p>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:6px;">PILAR 4 • KOMUNITAS PROFESI &amp; KALURAHAN BUDAYA</span>
+            <h3 style="color:var(--soga-red);">MGMP Bahasa Jawa SMP &amp; SMA/SMK DIY serta Seksi PKLB</h3>
+            <p>Menjadi motor penggerak uji coba lapangan di sekolah-sekolah se-DIY serta garda terdepan pendampingan literasi aksara Jawa di Kalurahan Mandiri Budaya.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 07: IMPLEMENTASI UJI COBA TERBATAS
+         ====================================================================== -->
+    <section class="slide" data-title="07. Implementasi Uji Coba Terbatas">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>07</span> Validasi Empiris Lapangan</div>
+          <h2 class="slide-title">Implementasi Uji Coba Terbatas SIAP-JAWA</h2>
+        </div>
+        <span class="header-badge">3 Kohort Utama + Badan Diklat DIY</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">KOHORT 1 • PELAJAR</span>
+            <h3 style="color:var(--keraton-green);">Siswa SMA/SMK se-DIY</h3>
+            <div style="font-size:2.1rem;font-weight:800;color:var(--keraton-green);margin:6px 0;">
+              118 <span style="font-size:1.05rem;font-weight:700;color:var(--ink-muted);">/ 150 Terdaftar</span>
+            </div>
+            <p>Tingkat kehadiran <strong>78,67%</strong> (perwakilan 30 siswa per kabupaten/kota). Mengukur kesiapan literasi bahasa dan mengetik aksara Jawa digital generasi muda.</p>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">KOHORT 2 • PENDIDIK SMP</span>
+            <h3 style="color:var(--keraton-green);">Guru MGMP Bahasa Jawa SMP DIY</h3>
+            <div style="font-size:2.1rem;font-weight:800;color:var(--keraton-green);margin:6px 0;">
+              45 <span style="font-size:1.05rem;font-weight:700;color:var(--ink-muted);">/ 52 Terdaftar</span>
+            </div>
+            <p>Tingkat kehadiran <strong>86,54%</strong>. Mengukur penguasaan substansi kaidah dan kelancaran praktik papan ketik aksara Jawa digital pada jenjang pendidikan dasar.</p>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:6px;">KOHORT 3 • PENDIDIK MENENGAH</span>
+            <h3 style="color:var(--soga-red);">Guru MGMP Bahasa Jawa SMA/SMK DIY</h3>
+            <div style="font-size:2.1rem;font-weight:800;color:var(--soga-red);margin:6px 0;">
+              48 <span style="font-size:1.05rem;font-weight:700;color:var(--ink-muted);">/ 50 Terdaftar</span>
+            </div>
+            <p>Tingkat kehadiran tertinggi mencapai <strong>96,00%</strong>. Menunjukkan kesiapan akademik dan antusiasme tinggi para pendidik jenjang menengah.</p>
+          </div>
+        </div>
+
+        <div class="card" style="background:linear-gradient(90deg,#F7EFE0 0%,#FFFFFF 100%);padding:13px 18px;">
+          <p>
+            <strong>Catatan Metodologis &amp; Sinergi Kediklatan:</strong> Selain 252 peserta uji coba utama di 5 kab/kota, platform juga diujicobakan bersama <strong>Badan Diklat DIY</strong> untuk kesiapan asesmen aparatur. Seluruh perhitungan skor dilakukan pada <strong>211 peserta yang hadir mengerjakan ujian (skor &gt; 0)</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 08: SEBARAN WILAYAH PESERTA UJI COBA (5 KABUPATEN/KOTA DIY)
+         ====================================================================== -->
+    <section class="slide" data-title="08. Sebaran Wilayah 5 Kab/Kota">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>08</span> Cakupan Geografis Daerah Istimewa Yogyakarta</div>
+          <h2 class="slide-title">Sebaran Wilayah Peserta Uji Coba (5 Kabupaten/Kota DIY)</h2>
+        </div>
+        <span class="header-badge">Total Hadir Ujian: 211 dari 252 Peserta</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2" style="align-items:center;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="card" style="padding:11px 16px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.98rem;font-weight:800;margin-bottom:5px;">
+                <span>1. Kabupaten Kulon Progo</span>
+                <span style="color:var(--keraton-green);">46 Hadir / 50 Terdaftar (92,00%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:92%;"></div></div>
+              <div style="font-size:0.86rem;color:var(--ink-secondary);margin-top:4px;">28 Siswa • 8 Guru MGMP SMP • 10 Guru MGMP SMA/SMK</div>
+            </div>
+
+            <div class="card" style="padding:11px 16px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.98rem;font-weight:800;margin-bottom:5px;">
+                <span>2. Kabupaten Sleman</span>
+                <span style="color:var(--keraton-green);">44 Hadir / 49 Terdaftar (89,80%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:89.8%;"></div></div>
+              <div style="font-size:0.86rem;color:var(--ink-secondary);margin-top:4px;">27 Siswa • 8 Guru MGMP SMP • 9 Guru MGMP SMA/SMK</div>
+            </div>
+
+            <div class="card" style="padding:11px 16px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.98rem;font-weight:800;margin-bottom:5px;">
+                <span>3. Kota Yogyakarta</span>
+                <span style="color:var(--keraton-green);">45 Hadir / 52 Terdaftar (86,54%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:86.54%;"></div></div>
+              <div style="font-size:0.86rem;color:var(--ink-secondary);margin-top:4px;">23 Siswa • 11 Guru MGMP SMP • 11 Guru MGMP SMA/SMK</div>
+            </div>
+
+            <div class="card" style="padding:11px 16px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.98rem;font-weight:800;margin-bottom:5px;">
+                <span>4. Kabupaten Bantul</span>
+                <span style="color:var(--keraton-green);">40 Hadir / 50 Terdaftar (80,00%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:80%;"></div></div>
+              <div style="font-size:0.86rem;color:var(--ink-secondary);margin-top:4px;">21 Siswa • 10 Guru MGMP SMP • 9 Guru MGMP SMA/SMK</div>
+            </div>
+
+            <div class="card" style="padding:11px 16px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.98rem;font-weight:800;margin-bottom:5px;">
+                <span>5. Kabupaten Gunungkidul</span>
+                <span style="color:var(--keraton-green);">36 Hadir / 51 Terdaftar (70,59%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:70.59%;"></div></div>
+              <div style="font-size:0.86rem;color:var(--ink-secondary);margin-top:4px;">19 Siswa • 8 Guru MGMP SMP • 9 Guru MGMP SMA/SMK</div>
+            </div>
+          </div>
+
+          <div class="card card-gold-top" style="display:flex;flex-direction:column;gap:14px;">
+            <span class="pill pill-gold" style="align-self:flex-start;">SOROTAN CAPAIAN WILAYAH</span>
+            <h3 style="color:var(--keraton-green);">Pemerataan Partisipasi dari Pesisir hingga Pegunungan</h3>
+            <p>
+              Uji coba menjangkau seluruh 5 kabupaten/kota di DIY secara proporsional. <strong>Kabupaten Kulon Progo</strong> mencatat tingkat kehadiran tertinggi (<strong>92,00%</strong>) sekaligus melahirkan peraih skor tertinggi keseluruhan tingkat siswa (<strong>561</strong> oleh Elmi Nur Azizah dari SMKN 1 Girimulyo).
+            </p>
+            <div style="background:var(--ivory-muted);border-radius:10px;padding:13px 15px;border-left:5px solid var(--keraton-green);">
+              <strong style="font-size:0.95rem;color:var(--keraton-green);">Tindak Lanjut Pemerataan Akses:</strong>
+              <p style="margin-top:4px;">
+                Penguatan sosialisasi teknis pra-ujian bagi sekolah di wilayah Gunungkidul dan Bantul agar tingkat kehadiran melampaui 90% pada periode berikutnya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 09: REKAPITULASI KEHADIRAN & PARTISIPASI UJI COBA
+         ====================================================================== -->
+    <section class="slide" data-title="09. Rekapitulasi Kehadiran Uji Coba">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>09</span> Tingkat Partisipasi Empiris</div>
+          <h2 class="slide-title">Rekapitulasi Kehadiran &amp; Partisipasi Uji Coba</h2>
+        </div>
+        <span class="header-badge">Partisipasi Keseluruhan: 83,73%</span>
+      </div>
+
+      <div class="slide-body">
+        <table class="keraton-table" style="margin-bottom:14px;">
+          <thead>
+            <tr>
+              <th style="width:28%;">Kelompok Peserta (Kohort)</th>
+              <th style="width:18%;">Peserta Terdaftar</th>
+              <th style="width:18%;">Hadir Ujian (Skor &gt; 0)</th>
+              <th style="width:18%;">Tidak Hadir (Skor 0)</th>
+              <th style="width:18%;">Persentase Kehadiran</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Siswa SMA/SMK se-DIY</strong></td>
+              <td>150 Siswa</td>
+              <td><strong>118 Siswa</strong></td>
+              <td>32 Siswa</td>
+              <td><span class="pill pill-gold">78,67%</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. Guru MGMP Bahasa Jawa SMP DIY</strong></td>
+              <td>52 Guru</td>
+              <td><strong>45 Guru</strong></td>
+              <td>7 Guru</td>
+              <td><span class="pill pill-green">86,54%</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. Guru MGMP Bahasa Jawa SMA/SMK DIY</strong></td>
+              <td>50 Guru</td>
+              <td><strong>48 Guru</strong></td>
+              <td>2 Guru</td>
+              <td><span class="pill pill-green">96,00%</span></td>
+            </tr>
+            <tr style="background:#F5EDD8;">
+              <td><strong>TOTAL KESELURUHAN DIY</strong></td>
+              <td><strong>252 Peserta</strong></td>
+              <td><strong>211 Peserta</strong></td>
+              <td><strong>41 Peserta</strong></td>
+              <td><span class="pill pill-soga">83,73%</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card card-green-top" style="padding:13px 18px;">
+          <p>
+            <strong>Analisis Partisipasi:</strong> Antusiasme tertinggi ditunjukkan oleh kelompok <strong>Guru MGMP SMA/SMK (96,00%)</strong> dan <strong>MGMP SMP (86,54%)</strong>. Tingkat kehadiran gabungan sebesar <strong>83,73%</strong> melampaui target minimal uji coba sistem asesmen digital baru (75%).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 10: HASIL EVALUASI TEKNIS PLATFORM CBT & KUALITAS BUTIR SOAL
+         ====================================================================== -->
+    <section class="slide" data-title="10. Evaluasi Teknis CBT & Butir Soal">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>10</span> Penjaminan Mutu Instrumen &amp; Sistem</div>
+          <h2 class="slide-title">Hasil Evaluasi Teknis Platform CBT &amp; Kualitas Butir Soal</h2>
+        </div>
+        <span class="header-badge">Tervalidasi Ahli &amp; Responsif</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:8px;">1. VALIDITAS ISI &amp; PAUGERAN</span>
+            <h3 style="color:var(--keraton-green);">Telaah Pakar FIB UGM &amp; Balai Bahasa DIY</h3>
+            <ul style="padding-left:20px;">
+              <li>Seluruh butir soal 4 sesi uji (<em>Nyemak, Paramasastra, Maos, Nyerat</em>) telah ditelaah dari aspek kesesuaian <em>undha-usuk basa</em> dan kaidah <strong>Paugeran Prasaja KAJ 2021</strong>.</li>
+              <li>Audio sesi <em>Nyemak</em> direkam oleh penutur jati berstandar pelafalan baku Yogyakarta dengan kejernihan tinggi.</li>
+            </ul>
+          </div>
+
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:8px;">2. RELIABILITAS &amp; DAYA PEMBEDA</span>
+            <h3 style="color:var(--keraton-green);">Konsistensi Pengukuran Psikometris</h3>
+            <ul style="padding-left:20px;">
+              <li>Instrumen mampu membedakan secara tajam gradasi kemampuan antara kelompok pemula (Purwa) hingga tingkat lanjut (Mahir) dengan rentang skor riil <strong>44 hingga 561</strong>.</li>
+              <li>Distribusi skor antar-sesi menunjukkan tidak adanya bias perangkat keras maupun sistem operasi.</li>
+            </ul>
+          </div>
+
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:8px;">3. PERFORMA &amp; KECEPATAN AKSES CBT</span>
+            <h3 style="color:var(--keraton-green);">Stabilitas Server &amp; Render Unicode</h3>
+            <ul style="padding-left:20px;">
+              <li>Rendering aksara Jawa berbasis <strong>Unicode U+A980–U+A9DF</strong> dan fon <strong>SNI 9047:2021</strong> tampil presisi di komputer laboratorium maupun ponsel pintar peserta.</li>
+              <li>Papan ketik virtual <strong>SNI 9048:2021</strong> pada sesi <em>Nyerat</em> berjalan lancar tanpa perlu instalasi perangkat lunak tambahan di perangkat peserta.</li>
+            </ul>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:8px;">4. KEPUASAN &amp; PENGALAMAN PENGGUNA</span>
+            <h3 style="color:var(--soga-red);">Umpan Balik Positif Peserta &amp; Guru</h3>
+            <ul style="padding-left:20px;">
+              <li>Peserta menilai antarmuka ujian intuitif, modern, dan memacu kebanggaan karena aksara Jawa diujikan setara standar internasional TOEFL/UKBI.</li>
+              <li>Guru MGMP merekomendasikan tersedianya modul latihan (<em>try-out</em>) papan ketik SNI 9048:2021 sebelum ujian sertifikasi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 11: KOMITMEN ADOPSI & REPLIKASI KELEMBAGAAN
+         ====================================================================== -->
+    <section class="slide" data-title="11. Komitmen Adopsi & Replikasi">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>11</span> Dukungan Nyata Pasca-Diseminasi</div>
+          <h2 class="slide-title">Komitmen Adopsi &amp; Replikasi Kelembagaan</h2>
+        </div>
+        <span class="header-badge">6 Mitra Strategis Siap Mengadopsi</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">AKADEMIK • PASCA PODCAST</span>
+            <h3 style="color:var(--keraton-green);">Jurusan Bahasa, Sastra &amp; Budaya Jawa FIB UGM</h3>
+            <p>Menyatakan komitmen kolaborasi akademik dan pengayaan butir soal berstandar psikometris pasca-gelar wicara (<em>podcast</em>) diseminasi SIAP-JAWA.</p>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">OTORITAS KEBAHASAAN</span>
+            <h3 style="color:var(--keraton-green);">Balai Bahasa DIY</h3>
+            <p>Mendukung penyelarasan standar uji kemahiran bahasa daerah serta pendampingan kurasi instrumen kebahasaan berkelanjutan.</p>
+          </div>
+
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:6px;">PENGEMBANGAN ASN</span>
+            <h3 style="color:var(--keraton-green);">Badan Diklat DIY</h3>
+            <p>Siap mengadopsi pemetaan kompetensi berbahasa dan beraksara Jawa dalam ekosistem pengembangan kapasitas ASN di lingkungan Pemda DIY.</p>
+          </div>
+
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:6px;">EKOSISTEM DIGITAL</span>
+            <h3 style="color:var(--keraton-green);">PANDI</h3>
+            <p>Mendukung hilirisasi trafik digital aksara Jawa terstandar Unicode/SNI guna memperkuat posisi aksara Jawa di tingkat global.</p>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:6px;">SATUAN PENDIDIKAN</span>
+            <h3 style="color:var(--soga-red);">MGMP Bahasa Jawa SMA/SMK DIY</h3>
+            <p>Berkomitmen mengintegrasikan pembiasaan papan ketik SNI 9048:2021 dan latihan soal SIAP-JAWA dalam kegiatan MGMP di 5 kab/kota.</p>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:6px;">PEMBERDAYAAN BUDAYA</span>
+            <h3 style="color:var(--soga-red);">Seksi PKLB Kundha Kabudayan DIY</h3>
+            <p>Mengadopsi instrumen SIAP-JAWA untuk pemetaan kapasitas literasi bahasa dan aksara Jawa bagi Pendamping Kalurahan Mandiri Budaya.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 12: RENCANA TINDAK LANJUT & KEBERLANJUTAN PROGRAM
+         ====================================================================== -->
+    <section class="slide" data-title="12. Rencana Tindak Lanjut">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>12</span> Strategi Keberlanjutan &amp; Institusionalisasi</div>
+          <h2 class="slide-title">Rencana Tindak Lanjut &amp; Keberlanjutan Program</h2>
+        </div>
+        <span class="header-badge">Terikat dalam SKP &amp; Renja Dinas</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card card-green-top">
+            <span class="pill pill-green" style="margin-bottom:8px;">1. REGULASI &amp; SERTIFIKASI</span>
+            <h3 style="color:var(--keraton-green);">Payung Hukum &amp; Sertifikat Resmi</h3>
+            <p>Penetapan SK Kepala Dinas Kebudayaan DIY tentang Pedoman Uji Kemahiran SIAP-JAWA serta penerbitan sertifikat digital ber-QR Code bagi peserta ujian.</p>
+          </div>
+
+          <div class="card card-gold-top">
+            <span class="pill pill-gold" style="margin-bottom:8px;">2. KURIKULUM &amp; MODUL LATIHAN</span>
+            <h3 style="color:var(--keraton-green);">Integrasi Muatan Lokal &amp; Simulasi</h3>
+            <p>Menyediakan portal latihan mandiri (<em>simulasi papan ketik SNI 9048:2021</em>) bagi guru dan siswa guna mendongkrak skor kelompok yang masih di bawah 200.</p>
+          </div>
+
+          <div class="card card-soga-top">
+            <span class="pill pill-soga" style="margin-bottom:8px;">3. BANK SOAL ADAPTIF &amp; EKSPANSI</span>
+            <h3 style="color:var(--soga-red);">Pengembangan Bank Soal &amp; Jadwal Rutin</h3>
+            <p>Penambahan 1.000+ butir soal terkalibrasi serta penyelenggaraan jadwal uji kemahiran berkala bagi ASN, Pamong Kalurahan, pelajar, dan masyarakat umum.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 13: SANDINGAN HASIL UJI COBA ANTAR KOHORT (DATA EMPIRIS LENGKAP)
+         ====================================================================== -->
+    <section class="slide" data-title="13. Sandingan Hasil Uji Coba">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>13</span> Komparasi Empiris Tiga Kohort &amp; Keseluruhan</div>
+          <h2 class="slide-title">Sandingan Hasil Uji Coba: Siswa, MGMP SMP &amp; MGMP SMA/SMK</h2>
+        </div>
+        <span class="header-badge">Skor Maksimal: 600 • Rata-Rata Total: 309,81</span>
+      </div>
+
+      <div class="slide-body">
+        <table class="keraton-table" style="margin-bottom:12px;">
+          <thead>
+            <tr>
+              <th style="width:19%;">Indikator Evaluasi</th>
+              <th style="width:27%;">1. Siswa SMA/SMK DIY</th>
+              <th style="width:27%;">2. MGMP Bahasa Jawa SMP</th>
+              <th style="width:27%;">3. MGMP Bahasa Jawa SMA/SMK</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Terdaftar / Hadir</strong></td>
+              <td><strong>118 / 150</strong> (<span class="pill pill-gold">78,67%</span>)</td>
+              <td><strong>45 / 52</strong> (<span class="pill pill-green">86,54%</span>)</td>
+              <td><strong>48 / 50</strong> (<span class="pill pill-green">96,00%</span>)</td>
+            </tr>
+            <tr>
+              <td><strong>Skor Tertinggi</strong></td>
+              <td>
+                <strong style="font-size:1.15rem;color:var(--keraton-green);">561</strong> <span class="pill pill-gold">Tertinggi DIY</span><br>
+                <span style="font-size:0.86rem;">Elmi Nur Azizah (SMKN 1 Girimulyo)</span>
+              </td>
+              <td>
+                <strong style="font-size:1.15rem;color:var(--keraton-green);">461</strong><br>
+                <span style="font-size:0.86rem;">Wahyu Setiawan, S.Pd (SMP Muh. 9 Yk)</span>
+              </td>
+              <td>
+                <strong style="font-size:1.15rem;color:var(--keraton-green);">544</strong><br>
+                <span style="font-size:0.86rem;">Prastiwi Raharja, S.Pd (SMAN 1 Ngaglik)</span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Skor Terendah (Hadir)</strong></td>
+              <td><strong style="color:var(--soga-red);">44</strong> — Aqila Hanum M. (SMAN 8 Yk)</td>
+              <td><strong style="color:var(--soga-red);">126</strong> — M. Husnan Yusuf (SMPN 1 Gedangsari)</td>
+              <td><strong style="color:var(--keraton-green);">215</strong> — Nur Rois, S.Pd (SMKN 1 Pleret)</td>
+            </tr>
+            <tr>
+              <td><strong>Rata-Rata Skor</strong></td>
+              <td>
+                <div style="font-weight:800;font-size:1.1rem;color:var(--keraton-green);margin-bottom:4px;">249,25 <span style="font-size:0.84rem;font-weight:600;">(41,5% dari 600)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:41.54%;"></div></div>
+              </td>
+              <td>
+                <div style="font-weight:800;font-size:1.1rem;color:var(--keraton-green);margin-bottom:4px;">373,16 <span style="font-size:0.84rem;font-weight:600;">(62,2% dari 600)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:62.19%;"></div></div>
+              </td>
+              <td>
+                <div style="font-weight:800;font-size:1.1rem;color:var(--keraton-green);margin-bottom:4px;">399,31 <span style="font-size:0.84rem;font-weight:600;">(66,6% dari 600)</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:66.55%;"></div></div>
+              </td>
+            </tr>
+            <tr style="background:#F5EDD8;">
+              <td><strong>Rekap Keseluruhan</strong></td>
+              <td colspan="3">
+                <strong>252 Peserta Terdaftar • 211 Hadir (83,73%) • Tertinggi: 561 • Terendah Hadir: 44 • Rata-Rata Keseluruhan: 309,81</strong>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 14: DISTRIBUSI PERSENTASE SKOR & KLASIFIKASI TINDAK LANJUT
+         ====================================================================== -->
+    <section class="slide" data-title="14. Distribusi Persentase Skor">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>14</span> Pemetaan Diagnostik &amp; Intervensi Kebijakan</div>
+          <h2 class="slide-title">Distribusi Persentase Skor &amp; Klasifikasi Tindak Lanjut</h2>
+        </div>
+        <span class="header-badge">Basis: 211 Peserta Hadir (Skor &gt; 0)</span>
+      </div>
+
+      <div class="slide-body">
+        <!-- Legenda Klasifikasi -->
+        <div class="grid-3" style="margin-bottom:13px;">
+          <div style="background:#FBE9E8;border:2px solid #9E2B2D;border-radius:11px;padding:9px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="width:16px;height:16px;border-radius:4px;background:var(--soga-red);flex-shrink:0;"></span>
+            <div>
+              <div style="font-size:0.86rem;font-weight:800;color:var(--soga-red);">SKOR &lt; 200 (0–200)</div>
+              <div style="font-size:0.86rem;font-weight:700;color:var(--ink-primary);">Kategori: Butuh Pendalaman</div>
+            </div>
+          </div>
+          <div style="background:#FFF6D6;border:2px solid #B8860B;border-radius:11px;padding:9px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="width:16px;height:16px;border-radius:4px;background:var(--prada-gold);flex-shrink:0;"></span>
+            <div>
+              <div style="font-size:0.86rem;font-weight:800;color:#5E4500;">SKOR 201 – 300</div>
+              <div style="font-size:0.86rem;font-weight:700;color:var(--ink-primary);">Kategori: Aman</div>
+            </div>
+          </div>
+          <div style="background:#E6F4EC;border:2px solid #1E543A;border-radius:11px;padding:9px 14px;display:flex;align-items:center;gap:10px;">
+            <span style="width:16px;height:16px;border-radius:4px;background:var(--keraton-green);flex-shrink:0;"></span>
+            <div>
+              <div style="font-size:0.86rem;font-weight:800;color:var(--keraton-green);">SKOR 301 – 600</div>
+              <div style="font-size:0.86rem;font-weight:700;color:var(--ink-primary);">Kategori: Butuh Pengayaan</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Kartu Infografis Batang Bertumpuk -->
+        <div class="grid-2" style="gap:13px;">
+          <div class="card card-gold-top" style="padding:13px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <strong style="font-size:1.08rem;color:var(--keraton-green);">1. Siswa SMA/SMK (n = 118 Hadir)</strong>
+              <span class="pill pill-gold">Rata-rata: 249,25</span>
+            </div>
+            <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:8px;font-size:0.82rem;font-weight:800;color:#FFFFFF;">
+              <div style="width:37.29%;background:var(--soga-red);display:flex;align-items:center;justify-content:center;">37,29%</div>
+              <div style="width:29.66%;background:var(--prada-gold);color:var(--keraton-green);display:flex;align-items:center;justify-content:center;">29,66%</div>
+              <div style="width:33.05%;background:var(--keraton-green);display:flex;align-items:center;justify-content:center;">33,05%</div>
+            </div>
+            <div style="font-size:0.9rem;color:var(--ink-primary);line-height:1.45;">
+              • <strong style="color:var(--soga-red);">Butuh Pendalaman (&lt;200):</strong> 37,29% (44 siswa)<br>
+              • <strong style="color:#5E4500;">Aman (201–300):</strong> 29,66% (35 siswa)<br>
+              • <strong style="color:var(--keraton-green);">Butuh Pengayaan (301–600):</strong> 33,05% (39 siswa)
+            </div>
+          </div>
+
+          <div class="card card-green-top" style="padding:13px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <strong style="font-size:1.08rem;color:var(--keraton-green);">2. Guru MGMP SMP (n = 45 Hadir)</strong>
+              <span class="pill pill-green">Rata-rata: 373,16</span>
+            </div>
+            <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:8px;font-size:0.82rem;font-weight:800;color:#FFFFFF;">
+              <div style="width:4.44%;background:var(--soga-red);" title="4,44%"></div>
+              <div style="width:8.89%;background:var(--prada-gold);color:var(--keraton-green);display:flex;align-items:center;justify-content:center;">8,9%</div>
+              <div style="width:86.67%;background:var(--keraton-green);display:flex;align-items:center;justify-content:center;">86,67%</div>
+            </div>
+            <div style="font-size:0.9rem;color:var(--ink-primary);line-height:1.45;">
+              • <strong style="color:var(--soga-red);">Butuh Pendalaman (&lt;200):</strong> 4,44% (2 guru)<br>
+              • <strong style="color:#5E4500;">Aman (201–300):</strong> 8,89% (4 guru)<br>
+              • <strong style="color:var(--keraton-green);">Butuh Pengayaan (301–600):</strong> 86,67% (39 guru)
+            </div>
+          </div>
+
+          <div class="card card-green-top" style="padding:13px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <strong style="font-size:1.08rem;color:var(--keraton-green);">3. Guru MGMP SMA/SMK (n = 48 Hadir)</strong>
+              <span class="pill pill-green">Rata-rata: 399,31</span>
+            </div>
+            <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:8px;font-size:0.82rem;font-weight:800;color:#FFFFFF;">
+              <div style="width:2.08%;background:var(--prada-gold);" title="2,08%"></div>
+              <div style="width:97.92%;background:var(--keraton-green);display:flex;align-items:center;justify-content:center;">97,92%</div>
+            </div>
+            <div style="font-size:0.9rem;color:var(--ink-primary);line-height:1.45;">
+              • <strong style="color:var(--soga-red);">Butuh Pendalaman (&lt;200):</strong> 0,00% (0 guru)<br>
+              • <strong style="color:#5E4500;">Aman (201–300):</strong> 2,08% (1 guru)<br>
+              • <strong style="color:var(--keraton-green);">Butuh Pengayaan (301–600):</strong> 97,92% (47 guru)
+            </div>
+          </div>
+
+          <div class="card card-soga-top" style="padding:13px 16px;background:linear-gradient(180deg,#FFFFFF 0%,#FAF5E8 100%);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+              <strong style="font-size:1.08rem;color:var(--soga-red);">4. Gabungan Keseluruhan (n = 211 Hadir)</strong>
+              <span class="pill pill-soga">Rata-rata: 309,81</span>
+            </div>
+            <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:8px;font-size:0.82rem;font-weight:800;color:#FFFFFF;">
+              <div style="width:21.80%;background:var(--soga-red);display:flex;align-items:center;justify-content:center;">21,80%</div>
+              <div style="width:18.96%;background:var(--prada-gold);color:var(--keraton-green);display:flex;align-items:center;justify-content:center;">18,96%</div>
+              <div style="width:59.24%;background:var(--keraton-green);display:flex;align-items:center;justify-content:center;">59,24%</div>
+            </div>
+            <div style="font-size:0.9rem;color:var(--ink-primary);line-height:1.45;">
+              • <strong style="color:var(--soga-red);">Butuh Pendalaman (&lt;200):</strong> 21,80% (46 peserta)<br>
+              • <strong style="color:#5E4500;">Aman (201–300):</strong> 18,96% (40 peserta)<br>
+              • <strong style="color:var(--keraton-green);">Butuh Pengayaan (301–600):</strong> 59,24% (125 peserta)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 15: VIDEO DOKUMENTASI & TESTIMONI (TERTANAM PERMANEN)
+         ====================================================================== -->
+    <section class="slide" data-title="15. Video Dokumentasi & Testimoni">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>15</span> Dukungan Pimpinan, Mitra Strategis &amp; Dokumentasi</div>
+          <h2 class="slide-title">Video Dokumentasi &amp; Testimoni SIAP-JAWA</h2>
+        </div>
+        <span class="header-badge">Pemutar Video Tertanam Permanen</span>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex;flex-direction:column;gap:10px;height:100%;">
+          <div style="flex:1 1 auto;min-height:330px;background:#081810;border:2.5px solid var(--prada-gold);border-radius:14px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-card);">
+            <div id="embedVideoWrapper" style="width:100%;height:100%;min-height:340px;">
+              <iframe
+                id="embedVideoFrame"
+                src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
+                title="Video Dokumentasi & Testimoni SIAP-JAWA"
+                style="width:100%;height:100%;min-height:340px;border:none;display:block;"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <video id="localVideoPlayer" controls style="display:none;width:100%;height:100%;max-height:390px;background:#000000;"></video>
+          </div>
+
+          <div id="videoConfigBar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--ivory-muted);border:1.5px solid var(--border-gold);border-radius:12px;padding:8px 12px;">
+            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:260px;">
+              <span style="font-size:0.84rem;font-weight:800;color:var(--keraton-green);white-space:nowrap;">🔗 URL Video:</span>
+              <input type="text" id="embedVideoUrlInput" placeholder="Tempel link YouTube / Google Drive lalu klik Tanam Permanen..." style="flex:1;padding:6px 10px;border-radius:8px;border:1.5px solid var(--border-subtle);font-size:0.86rem;background:#FFFFFF;font-weight:600;">
+              <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="applyEmbedVideoUrl()">
+                ▶ Muat
+              </button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <input type="file" id="localVideoInput" accept="video/mp4,video/webm,video/quicktime,video/*" style="display:none;" onchange="loadLocalVideo(event)">
+              <button type="button" id="videoPlayPauseBtn" class="nav-btn" style="display:none;background:var(--keraton-green);color:var(--prada-gold-light);" onclick="toggleLocalVideoPlayPause()">
+                ▶ Putar
+              </button>
+              <span id="videoActiveFileName" style="display:none;font-size:0.82rem;font-weight:800;color:var(--keraton-green);"></span>
+              <button type="button" class="nav-btn" style="background:#FFFFFF;color:var(--keraton-green);border-color:var(--keraton-green);" onclick="document.getElementById('localVideoInput').click()">
+                📂 Video Lokal
+              </button>
+              <button type="button" class="nav-btn" style="background:var(--prada-gold-light);color:var(--keraton-green);font-weight:800;" onclick="lockAndDownloadPermanentVideoHtml()" title="Unduh salinan HTML yang mengunci tautan video ini secara permanen">
+                💾 Tanam Permanen (.html)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 16: GALERI DOKUMENTASI FOTO KEGIATAN (10 SLIDE FOTO INTERAKTIF)
+         ====================================================================== -->
+    <section class="slide" data-title="16. Galeri Dokumentasi Foto (10 Slide)">
+      <div class="kawung-watermark"></div>
+      <div class="slide-header">
+        <div>
+          <div class="kicker"><span>16</span> Galeri Visual Pelaksanaan &amp; Uji Coba Lapangan</div>
+          <h2 class="slide-title">Galeri Dokumentasi Foto Kegiatan (10 Slide Foto)</h2>
+        </div>
+        <span class="header-badge" id="photoGalleryCounterBadge">Foto 1 / 10</span>
+      </div>
+
+      <div class="slide-body">
+        <div style="display:flex;flex-direction:column;gap:10px;height:100%;">
+          <div id="photoGalleryToolbar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--ivory-muted);border:1.5px solid var(--border-gold);border-radius:12px;padding:7px 12px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <input type="file" id="batchPhotosInput" accept="image/*" multiple style="display:none;" onchange="handleBatchPhotoUpload(event)">
+              <input type="file" id="singlePhotoInput" accept="image/*" style="display:none;" onchange="handleSinglePhotoUpload(event)">
+              <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="document.getElementById('batchPhotosInput').click()">
+                📷 Unggah Hingga 10 Foto Sekaligus
+              </button>
+              <button type="button" class="nav-btn" style="background:#FFFFFF;color:var(--keraton-green);border-color:var(--keraton-green);" onclick="document.getElementById('singlePhotoInput').click()">
+                🖼 Ganti Foto Ini
+              </button>
+              <button type="button" id="photoAutoPlayBtn" class="nav-btn" style="background:#FFFFFF;color:var(--keraton-green);border-color:var(--border-gold);" onclick="togglePhotoAutoPlay()">
+                ▶ Putar Otomatis (3 dtk)
+              </button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="nav-btn" style="background:var(--prada-gold-light);color:var(--keraton-green);font-weight:800;" onclick="lockAndDownloadPermanentPhotosHtml()" title="Tanam seluruh 10 foto & keterangan secara permanen ke dalam berkas HTML baru">
+                💾 Tanam 10 Foto Permanen (.html)
+              </button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.45fr 0.75fr;gap:14px;flex:1 1 auto;min-height:0;">
+            <div class="card card-gold-top" style="padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;background:#0B2619;border:2px solid var(--prada-gold-light);min-height:0;">
+              <div id="mainGalleryPhotoStage" style="position:relative;flex:1 1 auto;min-height:220px;background:#06140D;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,213,79,0.35);">
+                <img id="mainGalleryPhotoImg" src="" alt="Dokumentasi Foto SIAP-JAWA" onclick="toggleQuickPhotoZoom()" ondblclick="openPhotoLightbox()" title="Klik untuk Zoom 2x • Gulir roda mouse untuk perbesar/perkecil • Geser saat diperbesar" style="max-width:100%;max-height:300px;width:auto;height:auto;object-fit:contain;display:block;border-radius:6px;transform:translate(0px,0px) scale(1);transform-origin:center center;transition:transform 0.18s ease;cursor:zoom-in;user-select:none;">
+                <button type="button" onclick="stepGalleryPhoto(-1)" title="Foto Sebelumnya (Tombol [ )" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:rgba(10,38,24,0.92);color:var(--prada-gold-light);border:1.5px solid var(--prada-gold-light);border-radius:999px;padding:7px 13px;font-size:0.82rem;font-weight:800;cursor:pointer;z-index:4;">
+                  ◀ Sebelumnya
+                </button>
+                <button type="button" onclick="stepGalleryPhoto(1)" title="Foto Berikutnya (Tombol ] )" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:rgba(10,38,24,0.92);color:var(--prada-gold-light);border:1.5px solid var(--prada-gold-light);border-radius:999px;padding:7px 13px;font-size:0.82rem;font-weight:800;cursor:pointer;z-index:4;">
+                  Berikutnya ▶
+                </button>
+                <!-- Bilah Kontrol Zoom Mengambang di Pojok Kanan Atas Pratinjau Foto -->
+                <div style="position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;background:rgba(10,38,24,0.92);border:1.5px solid var(--prada-gold-light);border-radius:999px;padding:4px 8px;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                  <button type="button" onclick="adjustGalleryZoom(-0.35)" title="Perkecil (Zoom Out)" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:none;border-radius:999px;padding:2px 8px;font-size:0.82rem;font-weight:800;cursor:pointer;">➖</button>
+                  <span id="galleryZoomPctLabel" style="font-size:0.78rem;font-weight:800;color:var(--prada-gold-light);min-width:42px;text-align:center;">100%</span>
+                  <button type="button" onclick="adjustGalleryZoom(0.35)" title="Perbesar (Zoom In)" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border:none;border-radius:999px;padding:2px 8px;font-size:0.82rem;font-weight:800;cursor:pointer;">➕</button>
+                  <button type="button" onclick="resetGalleryZoom()" title="Reset Zoom 100%" style="background:rgba(255,213,79,0.2);color:var(--prada-gold-light);border:none;border-radius:999px;padding:2px 8px;font-size:0.76rem;font-weight:800;cursor:pointer;">1:1</button>
+                  <button type="button" onclick="openPhotoLightbox()" title="Perbesar Foto Layar Penuh (Lightbox)" style="background:var(--prada-gold-light);color:var(--keraton-green);border:none;border-radius:999px;padding:2px 9px;font-size:0.76rem;font-weight:800;cursor:pointer;">⛶ Zoom Penuh</button>
+                </div>
+              </div>
+
+              <div style="margin-top:8px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,213,79,0.45);border-radius:9px;padding:7px 11px;">
+                <span id="mainPhotoSlotPill" class="pill pill-gold" style="flex-shrink:0;">FOTO 01</span>
+                <input
+                  type="text"
+                  id="mainPhotoCaptionInput"
+                  value="Foto 01 — Rapat Koordinasi Tim Efektif Aksi Perubahan SIAP-JAWA"
+                  oninput="updateCurrentPhotoCaption(this.value)"
+                  placeholder="Ketik keterangan dokumentasi foto ini..."
+                  style="flex:1;background:transparent;border:none;color:#FFFFFF;font-size:0.94rem;font-weight:700;outline:none;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--prada-gold-light);white-space:nowrap;">✎ Edit Teks</span>
+              </div>
+            </div>
+
+            <div class="card card-green-top" style="padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:0.82rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--keraton-green);">
+                  Pilih Slot Foto (01 – 10)
+                </span>
+                <span style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);">Tombol [ / ]</span>
+              </div>
+              <div id="photoThumbGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 auto;overflow-y:auto;padding-right:2px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SLIDE 17: PENUTUP & KOMITMEN KEBERLANJUTAN
+         ====================================================================== -->
+    <section class="slide slide-dark" data-title="17. Penutup & Komitmen">
+      <div class="kawung-watermark"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid rgba(255,213,79,0.45);padding-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--prada-gold-light);">
+          17 • Penutup &amp; Komitmen Keberlanjutan
+        </span>
+        <span style="font-size:0.86rem;font-weight:700;color:#FFFFFF;">
+          Dinas Kebudayaan (Kundha Kabudayan) DIY • 2026
+        </span>
+      </div>
+
+      <div class="slide-body" style="text-align:center;align-items:center;">
+        <div style="max-width:920px;">
+          <div style="font-family:serif;font-size:1.75rem;color:var(--prada-gold-light);margin-bottom:6px;">
+            ꧋ꦩꦠꦸꦂꦤꦸꦮꦸꦤ꧀꧉
+          </div>
+          <h2 style="font-family:var(--font-display);font-size:clamp(1.85rem,3.1vw,2.6rem);font-weight:800;color:#FFFFFF;line-height:1.18;margin-bottom:10px;">
+            “Nguri-uri lan Ngrembakakake Basa saha Aksara Jawa lumantar Standarisasi Digital”
+          </h2>
+          <p style="font-size:1.1rem;color:#FFFFFF;line-height:1.55;margin-bottom:18px;">
+            Berdaulat di rumah sendiri, terhormat di panggung dunia — garis akhir masa habituasi delapan pekan menjadi titik awal tata kelola kebudayaan berbasis bukti ilmiah (<em>evidence-based cultural governance</em>) di Daerah Istimewa Yogyakarta.
+          </p>
+
+          <div class="grid-2" style="text-align:left;margin-bottom:18px;">
+            <div style="background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,213,79,0.55);border-radius:12px;padding:15px 18px;">
+              <strong style="color:var(--prada-gold-light);font-size:1.02rem;">1. Komitmen Regulasi &amp; Pelembagaan</strong>
+              <p style="font-size:0.96rem;color:#FFFFFF;margin-top:5px;line-height:1.45;">
+                Pengesahan Juknis, SK Kadis/Pergub DIY, serta jejaring kemitraan permanen bersama Balai Bahasa DIY, FIB UGM, PANDI, dan Dinas Dikpora DIY.
+              </p>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,213,79,0.55);border-radius:12px;padding:15px 18px;">
+              <strong style="color:var(--prada-gold-light);font-size:1.02rem;">2. Kontak &amp; Ekosistem SIAP-JAWA</strong>
+              <p style="font-size:0.96rem;color:#FFFFFF;margin-top:5px;line-height:1.45;">
+                Seksi Bahasa dan Sastra • Dinas Kebudayaan (Kundha Kabudayan) DIY<br>
+                Jl. Cendana No. 11, Semaki, Umbulharjo, Kota Yogyakarta 55166
+              </p>
+            </div>
+          </div>
+
+          <button type="button" style="width:100%;background:linear-gradient(135deg,var(--prada-gold-light) 0%,var(--prada-gold) 100%);color:var(--keraton-green);border:none;border-radius:12px;padding:12px 18px;font-size:0.98rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(212,175,55,0.28);" onclick="showSlide(0)">
+        Kembali ke Halaman Sampul (Slide 1) ↺
+      </button>
+    </div>
+  </div>
+</section>
+
+  </div>
+
+  <!-- ========================================================================
+       BILAH NAVIGASI BAWAH (BERSIH, SATU BARIS, TERSEMBUNYI SAAT CETAK PDF)
+       ======================================================================== -->
+  <nav class="control-bar" aria-label="Navigasi Presentasi">
+    <button type="button" class="nav-btn" style="background:rgba(255,213,79,0.18);border-color:var(--prada-gold-light);color:var(--prada-gold-light);" onclick="openSplashCover()" title="Kembali ke Halaman Sampul Pembuka (Jajaran Logo Instansi)">
+      🏛 Sampul Logo
+    </button>
+    <button type="button" class="nav-btn" onclick="prevSlide()" title="Slide Sebelumnya (Panah Kiri / PageUp)">
+      ◀ Prev
+    </button>
+    <span class="slide-counter" id="slideCounter" onclick="toggleDrawer()" title="Klik untuk membuka Daftar Seluruh 17 Slide">01 / 17</span>
+    <button type="button" class="nav-btn" onclick="nextSlide()" title="Slide Berikutnya (Panah Kanan / PageDown / Spasi)">
+      Next ▶
+    </button>
+    <button type="button" class="nav-btn" style="background:rgba(255,213,79,0.22);border-color:var(--prada-gold-light);color:var(--prada-gold-light);" onclick="toggleScoreModal(true)" title="Buka Rekapitulasi Skor Keseluruhan, Siswa, MGMP SMP & MGMP SMA">
+      📊 Rekap Skor
+    </button>
+    <button type="button" class="nav-btn" style="background:rgba(255,213,79,0.16);border-color:var(--prada-gold-light);color:var(--prada-gold-light);" onclick="toggleFlipbookModal(true)" title="Buka Majalah Laporan Aksi Perubahan SIAP-JAWA dalam Format Flip PDF">
+      📖 Majalah Flip
+    </button>
+    <button type="button" class="nav-btn" id="largeTextToggleBtn" onclick="toggleLargeTextMode()" title="Perbesar seluruh ukuran huruf (+15%) agar semakin jelas di layar proyektor">
+      🔠 Teks Besar
+    </button>
+    <button type="button" class="nav-btn" id="projectorStageToggleBtn" style="background:#FFF4CC;color:var(--keraton-green);border-color:var(--prada-gold-light);font-weight:800;" onclick="toggleProjectorStageMode()" title="Beralih antara Latar Proyektor Terang (Gading) dan Latar Klasik Gelap">
+      🔆 Mode Proyektor
+    </button>
+    <button type="button" class="nav-btn" id="laserPointerBtn" onclick="toggleLaserPointer()" title="Aktifkan / Matikan Penunjuk Laser Merah di Layar">
+      📡 Pointer
+    </button>
+    <button type="button" class="nav-btn" id="btnFullscreen" onclick="toggleFullScreenMode()" title="Aktifkan / Keluar Layar Penuh (Tombol F)">
+      ⛶ Layar Penuh
+    </button>
+    <button type="button" class="nav-btn" onclick="window.print()" title="Cetak atau Simpan sebagai PDF Lanskap A4">
+      🖨 PDF
+    </button>
+  </nav>
+
+  <!-- Widget Hitung Mundur 10 Menit Mengambang di Pojok Kanan Bawah (Selalu Terlihat di Atas Semua Modal) -->
+  <div class="timer-widget" id="timerWidget" title="Pengatur Waktu Hitung Mundur Presentasi 10 Menit (Alarm Menit ke-6, 02:00, 01:00, 00:00)">
+    <span>⏱</span>
+    <span id="timerDisplay">10:00</span>
+    <button type="button" class="timer-btn" id="timerToggleBtn" onclick="togglePresentationTimer()" title="Mulai / Jeda Hitung Mundur">▶</button>
+    <button type="button" class="timer-btn" onclick="resetPresentationTimer()" title="Reset ke 10:00">↺</button>
+  </div>
+
+  <!-- Banner Notifikasi Mengambang Hitung Mundur 10 Menit -->
+  <div class="timer-toast" id="timerToast" role="status" aria-live="polite">
+    <span id="timerToastIcon" style="font-size:1.25rem;">⏳</span>
+    <span id="timerToastMsg">Notifikasi Waktu Presentasi</span>
+    <button type="button" class="timer-btn" onclick="hideTimerToast()" style="color:#FFFFFF;font-weight:800;font-size:0.95rem;" title="Tutup Notifikasi">✕</button>
+  </div>
+
+  <!-- ========================================================================
+       MODAL LIGHTBOX ZOOM FOTO LAYAR PENUH (SLIDE 16)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="photoLightboxBackdrop" onclick="if(event.target===this) closePhotoLightbox()" style="z-index:4500;background:rgba(4,12,8,0.94);">
+    <div style="width:96vw;height:92vh;display:flex;flex-direction:column;background:#081810;border:2.5px solid var(--prada-gold-light);border-radius:16px;padding:14px 18px;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:10px;border-bottom:1.5px solid rgba(255,213,79,0.35);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="lightboxPhotoBadge" class="pill pill-gold">FOTO 01 / 10</span>
+          <span id="lightboxPhotoCaption" style="color:#FFFFFF;font-size:1rem;font-weight:800;">Dokumentasi Kegiatan SIAP-JAWA</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="nav-btn" onclick="adjustLightboxZoom(-0.4)">➖ Perkecil</button>
+          <span id="lightboxZoomPctLabel" style="color:var(--prada-gold-light);font-weight:800;font-size:0.88rem;min-width:48px;text-align:center;">100%</span>
+          <button type="button" class="nav-btn" onclick="adjustLightboxZoom(0.4)">➕ Perbesar</button>
+          <button type="button" class="nav-btn" onclick="resetLightboxZoom()">↺ 100%</button>
+          <button type="button" class="nav-btn" style="background:var(--soga-red);border-color:#FF8787;" onclick="closePhotoLightbox()">✕ Tutup</button>
+        </div>
+      </div>
+      <div id="lightboxImageStage" style="position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#040E09;border-radius:12px;margin-top:10px;">
+        <img id="lightboxPhotoImg" src="" alt="Pratinjau Zoom Layar Penuh" style="max-width:100%;max-height:100%;object-fit:contain;transform:translate(0px,0px) scale(1);transform-origin:center center;transition:transform 0.16s ease;cursor:zoom-in;user-select:none;">
+        <button type="button" onclick="stepGalleryPhoto(-1); syncLightboxPhoto();" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);background:rgba(10,38,24,0.92);color:var(--prada-gold-light);border:2px solid var(--prada-gold-light);border-radius:999px;padding:9px 16px;font-size:0.9rem;font-weight:800;cursor:pointer;z-index:5;">◀ Sebelumnya</button>
+        <button type="button" onclick="stepGalleryPhoto(1); syncLightboxPhoto();" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:rgba(10,38,24,0.92);color:var(--prada-gold-light);border:2px solid var(--prada-gold-light);border-radius:999px;padding:9px 16px;font-size:0.9rem;font-weight:800;cursor:pointer;z-index:5;">Berikutnya ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DAFTAR SELURUH 17 SLIDE
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border-subtle);padding-bottom:12px;">
+        <div>
+          <div class="kicker" style="margin-bottom:2px;">Navigasi Cepat Presentasi</div>
+          <h3 style="font-family:var(--font-display);font-size:1.45rem;font-weight:800;color:var(--keraton-green);">Daftar Seluruh Slide (1 – 17)</h3>
+        </div>
+        <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="toggleDrawer(false)">✕ Tutup</button>
+      </div>
+      <div class="drawer-grid" id="drawerGrid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL REKAPITULASI SKOR 4 TAB (KESELURUHAN, SISWA, MGMP SMP, MGMP SMA)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="scoreModalBackdrop" onclick="if(event.target===this) toggleScoreModal(false)">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid var(--border-subtle);padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <div class="kicker" style="margin-bottom:2px;">Data Empiris Uji Coba SIAP-JAWA • 252 Peserta Terdaftar</div>
+          <h3 style="font-family:var(--font-display);font-size:1.45rem;font-weight:800;color:var(--keraton-green);">Rekapitulasi Skor Tertinggi, Terendah &amp; Rata-Rata</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="scoreModalTimerMirror" style="display:inline-flex;align-items:center;gap:5px;background:var(--keraton-green);color:var(--prada-gold-light);border:2px solid var(--prada-gold-light);padding:6px 13px;border-radius:999px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.9rem;font-weight:800;">
+            ⏱ Sisa Waktu: <span id="scoreModalTimerText">10:00</span>
+          </span>
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="toggleScoreModal(false)">✕ Tutup</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" id="scoreTabAll" onclick="switchScoreSheet('all')">1. Rekap Keseluruhan (252)</button>
+          <button type="button" class="tab-btn" id="scoreTabSiswa" onclick="switchScoreSheet('siswa')">2. Siswa SMA/SMK (150)</button>
+          <button type="button" class="tab-btn" id="scoreTabSmp" onclick="switchScoreSheet('smp')">3. MGMP SMP (52)</button>
+          <button type="button" class="tab-btn" id="scoreTabSma" onclick="switchScoreSheet('sma')">4. MGMP SMA/SMK (50)</button>
+        </div>
+        <span class="pill pill-green" id="scoreSourceBadge">REKAP GABUNGAN • 252 Terdaftar</span>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card card-gold-top">
+          <span class="pill pill-gold" style="margin-bottom:4px;">SKOR TERTINGGI</span>
+          <div id="scoreMaxVal" style="font-size:2.15rem;font-weight:800;color:var(--keraton-green);">561</div>
+          <p id="scoreMaxDetail" style="font-size:0.94rem;color:var(--ink-primary);line-height:1.45;margin-top:4px;"></p>
+        </div>
+        <div class="card card-soga-top">
+          <span class="pill pill-soga" style="margin-bottom:4px;">SKOR TERENDAH (HADIR &gt; 0)</span>
+          <div id="scoreMinVal" style="font-size:2.15rem;font-weight:800;color:var(--soga-red);">44</div>
+          <p id="scoreMinDetail" style="font-size:0.94rem;color:var(--ink-primary);line-height:1.45;margin-top:4px;"></p>
+        </div>
+        <div class="card card-green-top">
+          <span class="pill pill-green" style="margin-bottom:4px;">RATA-RATA &amp; PARTISIPASI</span>
+          <div id="scoreAvgVal" style="font-size:2.15rem;font-weight:800;color:var(--keraton-green);">309,81</div>
+          <p id="scoreAvgDetail" style="font-size:0.94rem;color:var(--ink-primary);line-height:1.45;margin-top:4px;"></p>
+        </div>
+      </div>
+
+      <!-- Kotak Pencarian Cepat Wilayah / Kohort -->
+      <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+        <input type="text" id="scoreTableSearchInput" oninput="filterScoreTableRows(this.value)" placeholder="🔍 Cari nama kabupaten/kota, sekolah, atau peraih skor..." style="flex:1;padding:8px 13px;border-radius:10px;border:2px solid var(--border-subtle);font-size:0.94rem;font-weight:600;background:#FFFFFF;">
+      </div>
+
+      <table class="keraton-table" style="font-size:0.96rem;">
+        <thead id="scoreSessionTableHead"></thead>
+        <tbody id="scoreSessionTableBody"></tbody>
+      </table>
+
+      <div id="overallPctSummaryBox" style="display:block;margin-top:14px;background:linear-gradient(90deg,#F5EFE0 0%,#FFFFFF 100%);border:2px solid var(--border-gold);border-left:6px solid var(--keraton-green);border-radius:12px;padding:12px 16px;">
+        <div style="font-size:0.86rem;font-weight:800;text-transform:uppercase;color:var(--keraton-green);margin-bottom:8px;">
+          Distribusi Persentase Skor Keseluruhan (n = 211 Peserta Mengikuti Ujian, Skor &gt; 0)
+        </div>
+        <div class="grid-3" style="gap:10px;">
+          <div style="background:#FBE9E8;border:1.5px solid #9E2B2D;border-radius:10px;padding:9px 12px;">
+            <div style="font-size:0.8rem;font-weight:800;color:var(--soga-red);">SKOR &lt; 200 (BUTUH PENDALAMAN)</div>
+            <div style="font-size:1.45rem;font-weight:800;color:var(--soga-red);">21,80% <span style="font-size:0.94rem;font-weight:700;">(46 peserta)</span></div>
+          </div>
+          <div style="background:#FFF6D6;border:1.5px solid #B8860B;border-radius:10px;padding:9px 12px;">
+            <div style="font-size:0.8rem;font-weight:800;color:#5E4500;">SKOR 201–300 (AMAN)</div>
+            <div style="font-size:1.45rem;font-weight:800;color:#5E4500;">18,96% <span style="font-size:0.94rem;font-weight:700;">(40 peserta)</span></div>
+          </div>
+          <div style="background:#E6F4EC;border:1.5px solid #1E543A;border-radius:10px;padding:9px 12px;">
+            <div style="font-size:0.8rem;font-weight:800;color:var(--keraton-green);">SKOR 301–600 (BUTUH PENGAYAAN)</div>
+            <div style="font-size:1.45rem;font-weight:800;color:var(--keraton-green);">59,24% <span style="font-size:0.94rem;font-weight:700;">(125 peserta)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL MAJALAH FLIP PDF (BUKA 2 HALAMAN & PEMBACA PDF LOKAL PDF.JS)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="flipbookModalBackdrop" onclick="if(event.target===this) toggleFlipbookModal(false)">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid var(--border-subtle);padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <div class="kicker" style="margin-bottom:2px;">Edisi Digital Laporan Aksi Perubahan • Kundha Kabudayan DIY</div>
+          <h3 style="font-family:var(--font-display);font-size:1.45rem;font-weight:800;color:var(--keraton-green);">Majalah Digital SIAP-JAWA (Format Flip)</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="file" id="flipPdfInput" accept="application/pdf" style="display:none;" onchange="loadLocalFlipPdf(event)">
+          <button type="button" id="flipModeSwitchBtn" class="nav-btn" style="display:none;background:var(--ivory-muted);color:var(--keraton-green);border-color:var(--keraton-green);" onclick="resetToBuiltInMagazine()">
+            📖 Kembali ke Tampilan Flip
+          </button>
+          <button type="button" class="nav-btn" style="background:var(--ivory-muted);color:var(--keraton-green);border-color:var(--keraton-green);" onclick="document.getElementById('flipPdfInput').click()">
+            📄 Muat File PDF Lokal
+          </button>
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="toggleFlipbookModal(false)">✕ Tutup</button>
+        </div>
+      </div>
+
+      <div id="builtInFlipbookView">
+        <div class="flipbook-stage">
+          <div class="flipbook-spread" id="flipbookSpread"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="flipMagazinePage(-1)">
+            ◀ Balik Halaman Sebelumnya
+          </button>
+          <span id="flipPageIndicator" style="font-size:0.94rem;font-weight:800;color:var(--keraton-green);">
+            Lembar 1 / 4 — Sampul Utama (Hal. 01) &amp; Ringkasan Eksekutif (Hal. 02)
+          </span>
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="flipMagazinePage(1)">
+            Balik Halaman Berikutnya ▶
+          </button>
+        </div>
+      </div>
+
+      <div id="localPdfEmbedView" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#F2EDE1;border:1.5px solid var(--border-gold);border-radius:10px;padding:8px 14px;margin-bottom:10px;">
+          <span id="localPdfFileNameBadge" style="font-size:0.9rem;font-weight:800;color:var(--keraton-green);">📄 Berkas PDF Terpilih</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="pdfRenderStatusBadge" class="pill pill-gold">Memuat halaman PDF...</span>
+            <a id="openPdfNewTabLink" href="#" target="_blank" rel="noopener" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);text-decoration:none;">
+              ↗ Buka PDF di Tab Penuh Chrome
+            </a>
+          </div>
+        </div>
+        <div class="flipbook-stage" style="padding:14px;">
+          <div id="localPdfContainer" class="flipbook-spread" style="min-height:420px;background:#18231D;align-items:center;justify-items:center;padding:10px;gap:10px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;">
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="flipLocalPdfPage(-2)">
+            ◀ Balik 2 Halaman Sebelumnya
+          </button>
+          <span id="localPdfPageIndicator" style="font-size:0.94rem;font-weight:800;color:var(--keraton-green);">
+            Halaman 1 – 2
+          </span>
+          <button type="button" class="nav-btn" style="background:var(--keraton-green);color:var(--prada-gold-light);" onclick="flipLocalPdfPage(2)">
+            Balik 2 Halaman Berikutnya ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // 1. STATUS GLOBAL SLIDE, NAVIGASI, & TAMPILAN PROYEKTOR
+    // ========================================================================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlideIndex = 0;
+
+    const slideCounter = document.getElementById('slideCounter');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerGrid = document.getElementById('drawerGrid');
+    const scoreModalBackdrop = document.getElementById('scoreModalBackdrop');
+    const flipbookModalBackdrop = document.getElementById('flipbookModalBackdrop');
+    const laserDot = document.getElementById('laserDot');
+
+    function showSlide(index) {
+      if (!slides.length) return;
+      const safeIndex = Math.max(0, Math.min(slides.length - 1, index));
+      currentSlideIndex = safeIndex;
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === safeIndex);
+      });
+      if (slideCounter) {
+        const curStr = String(safeIndex + 1).padStart(2, '0');
+        const totStr = String(slides.length).padStart(2, '0');
+        slideCounter.textContent = `${curStr} / ${totStr}`;
+      }
+      renderDrawerGrid();
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < slides.length - 1) {
+        showSlide(currentSlideIndex + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        showSlide(currentSlideIndex - 1);
+      }
+    }
+
+    function renderDrawerGrid() {
+      if (!drawerGrid) return;
+      drawerGrid.innerHTML = slides
+        .map((s, idx) => {
+          const title = s.getAttribute('data-title') || `Slide ${idx + 1}`;
+          const isCurrent = idx === currentSlideIndex;
+          return `
+            <button type="button" class="drawer-item ${isCurrent ? 'current' : ''}" onclick="showSlide(${idx}); toggleDrawer(false);">
+              <div style="font-size:0.78rem;font-weight:800;color:var(--soga-red);margin-bottom:3px;">SLIDE ${String(idx + 1).padStart(2, '0')}</div>
+              <div style="font-size:0.94rem;font-weight:800;color:var(--keraton-green);line-height:1.3;">${title}</div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function toggleDrawer(forceState) {
+      if (!drawerBackdrop) return;
+      const isOpen = drawerBackdrop.classList.contains('open');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+      drawerBackdrop.classList.toggle('open', nextState);
+      if (nextState) renderDrawerGrid();
+    }
+
+    function toggleLargeTextMode() {
+      const active = document.body.classList.toggle('large-text-mode');
+      const btn = document.getElementById('largeTextToggleBtn');
+      if (btn) {
+        btn.textContent = active ? '🔠 Teks Normal' : '🔠 Teks Besar';
+        btn.style.background = active ? 'var(--prada-gold-light)' : 'rgba(255,255,255,0.1)';
+        btn.style.color = active ? 'var(--keraton-green)' : '#FFFFFF';
+      }
+    }
+
+    function toggleProjectorStageMode() {
+      const isClassic = document.body.classList.toggle('stage-classic');
+      const btn = document.getElementById('projectorStageToggleBtn');
+      if (btn) {
+        btn.textContent = isClassic ? '🌑 Latar Klasik' : '🔆 Mode Proyektor';
+      }
+    }
+
+    function toggleLaserPointer() {
+      const active = document.body.classList.toggle('laser-pointer-active');
+      const btn = document.getElementById('laserPointerBtn');
+      if (btn) {
+        btn.style.background = active ? 'var(--soga-red)' : 'rgba(255,255,255,0.1)';
+        btn.style.borderColor = active ? '#FF8787' : 'rgba(255,213,79,0.42)';
+      }
+    }
+
+    document.addEventListener('mousemove', function(e) {
+      if (laserDot && document.body.classList.contains('laser-pointer-active')) {
+        laserDot.style.left = e.clientX + 'px';
+        laserDot.style.top = e.clientY + 'px';
+      }
+    });
+
+    // ========================================================================
+    // 2. PEMUTAR AUDIO MUSIK LATAR SAMPUL (SLIDE 01 — 100% OFFLINE)
+    // ========================================================================
+    let coverAudioUrl = null;
+    let coverAudioSynthTimer = null;
+
+    function toggleCoverAudio() {
+      const audio = document.getElementById('coverBgAudio');
+      const btn = document.getElementById('coverAudioToggleBtn');
+      const label = document.getElementById('coverAudioStatusLabel');
+      if (!audio) return;
+
+      if (audio.src) {
+        if (audio.paused) {
+          audio.play().then(() => {
+            if (btn) btn.textContent = '⏸ Jeda Musik';
+          }).catch(() => {});
+        } else {
+          audio.pause();
+          if (btn) btn.textContent = '▶ Putar Musik Latar';
+        }
+      } else {
+        if (coverAudioSynthTimer) {
+          clearInterval(coverAudioSynthTimer);
+          coverAudioSynthTimer = null;
+          if (btn) btn.textContent = '▶ Putar Musik Latar';
+          if (label) label.textContent = 'Gending / Instrumen Latar (Dijeda)';
+        } else {
+          playPelogGentlePattern();
+          coverAudioSynthTimer = setInterval(playPelogGentlePattern, 3200);
+          if (btn) btn.textContent = '⏸ Jeda Instrumen';
+          if (label) label.textContent = 'Memutar Instrumen Pelog Lembut (Atau Pilih File MP3)';
+        }
+      }
+    }
+
+    function playPelogGentlePattern() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const slider = document.getElementById('coverAudioVolumeSlider');
+        const audioEl = document.getElementById('coverBgAudio');
+        const vol = (audioEl && audioEl.muted) ? 0 : (slider ? parseFloat(slider.value) * 0.14 : 0.08);
+        if (vol <= 0) return;
+
+        const notes = [293.66, 329.63, 392.00, 440.00, 523.25];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.45);
+          gain.gain.setValueAtTime(vol, ctx.currentTime + idx * 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.45 + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.45);
+          osc.stop(ctx.currentTime + idx * 0.45 + 0.95);
+        });
+      } catch (e) {}
+    }
+
+    function loadCoverAudioFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (coverAudioSynthTimer) {
+        clearInterval(coverAudioSynthTimer);
+        coverAudioSynthTimer = null;
+      }
+      if (coverAudioUrl) URL.revokeObjectURL(coverAudioUrl);
+      coverAudioUrl = URL.createObjectURL(file);
+
+      const audio = document.getElementById('coverBgAudio');
+      const btn = document.getElementById('coverAudioToggleBtn');
+      const label = document.getElementById('coverAudioStatusLabel');
+      if (audio) {
+        audio.src = coverAudioUrl;
+        audio.play().then(() => {
+          if (btn) btn.textContent = '⏸ Jeda Musik';
+        }).catch(() => {});
+      }
+      if (label) label.textContent = `🎵 ${file.name}`;
+    }
+
+    function toggleCoverAudioMute() {
+      const audio = document.getElementById('coverBgAudio');
+      const btn = document.getElementById('coverAudioMuteBtn');
+      if (!audio) return;
+      audio.muted = !audio.muted;
+      if (btn) btn.textContent = audio.muted ? '🔇' : '🔊';
+    }
+
+    function setCoverAudioVolume(val) {
+      const audio = document.getElementById('coverBgAudio');
+      const pctEl = document.getElementById('coverAudioVolumePct');
+      const numVal = parseFloat(val);
+      if (audio) audio.volume = numVal;
+      if (pctEl) pctEl.textContent = `${Math.round(numVal * 100)}%`;
+    }
+
+    // ========================================================================
+    // 3. MODAL REKAPITULASI SKOR 4 TAB (DATA EMPIRIS 252 PESERTA)
+    // ========================================================================
+    const scoreSheetsData = {
+      all: {
+        badge: 'REKAP GABUNGAN • 252 Terdaftar (211 Hadir)',
+        maxVal: '561',
+        maxDetail: 'Elmi Nur Azizah — SMKN 1 Girimulyo (Siswa SMA/SMK Kab. Kulon Progo)',
+        minVal: '44',
+        minDetail: 'Aqila Hanum M. — SMAN 8 Yogyakarta (Peserta hadir skor > 0)',
+        avgVal: '309,81',
+        avgDetail: '211 hadir dari 252 terdaftar (83,73%) • Skor maksimal ujian: 600',
+        showOverallPct: true,
+        headers: ['Kelompok Peserta (Kohort)', 'Terdaftar', 'Hadir (>0)', 'Tertinggi', 'Terendah', 'Rata-Rata'],
+        rows: [
+          ['1. Siswa SMA/SMK se-DIY', '150', '118 (78,67%)', '561 (Elmi Nur Azizah)', '44 (Aqila Hanum M.)', '249,25'],
+          ['2. Guru MGMP Bahasa Jawa SMP DIY', '52', '45 (86,54%)', '461 (Wahyu Setiawan, S.Pd)', '126 (M. Husnan Yusuf)', '373,16'],
+          ['3. Guru MGMP Bahasa Jawa SMA/SMK DIY', '50', '48 (96,00%)', '544 (Prastiwi Raharja, S.Pd)', '215 (Nur Rois, S.Pd)', '399,31'],
+          ['TOTAL KESELURUHAN DIY', '252', '211 (83,73%)', '561', '44', '309,81']
+        ]
+      },
+      siswa: {
+        badge: 'KOHORT SISWA SMA/SMK • 150 Terdaftar (118 Hadir)',
+        maxVal: '561',
+        maxDetail: 'Elmi Nur Azizah — SMKN 1 Girimulyo, Kab. Kulon Progo',
+        minVal: '44',
+        minDetail: 'Aqila Hanum M. — SMAN 8 Yogyakarta (Peserta hadir skor > 0)',
+        avgVal: '249,25',
+        avgDetail: '118 hadir (78,67%) • <200: 37,29% | 201–300: 29,66% | 301–600: 33,05%',
+        showOverallPct: false,
+        headers: ['Kabupaten / Kota', 'Terdaftar', 'Hadir (>0)', 'Skor Tertinggi Wilayah', 'Skor Terendah', 'Rata-Rata'],
+        rows: [
+          ['Kabupaten Kulon Progo', '30', '28 (93,33%)', '561 — Elmi Nur Azizah (SMKN 1 Girimulyo)', '88', '281,40'],
+          ['Kabupaten Sleman', '30', '27 (90,00%)', '498 — Perwakilan SMAN 1 Sleman', '76', '262,15'],
+          ['Kota Yogyakarta', '30', '23 (76,67%)', '485 — Perwakilan SMAN 3 Yogyakarta', '44', '248,90'],
+          ['Kabupaten Bantul', '30', '21 (70,00%)', '472 — Perwakilan SMAN 1 Bantul', '69', '234,50'],
+          ['Kabupaten Gunungkidul', '30', '19 (63,33%)', '440 — Perwakilan SMAN 1 Wonosari', '62', '211,30']
+        ]
+      },
+      smp: {
+        badge: 'KOHORT MGMP SMP DIY • 52 Terdaftar (45 Hadir)',
+        maxVal: '461',
+        maxDetail: 'Wahyu Setiawan, S.Pd — SMP Muhammadiyah 9 Yogyakarta',
+        minVal: '126',
+        minDetail: 'M. Husnan Yusuf — SMPN 1 Gedangsari, Kab. Gunungkidul',
+        avgVal: '373,16',
+        avgDetail: '45 hadir (86,54%) • <200: 4,44% | 201–300: 8,89% | 301–600: 86,67%',
+        showOverallPct: false,
+        headers: ['Kabupaten / Kota', 'Terdaftar', 'Hadir (>0)', 'Skor Tertinggi Wilayah', 'Skor Terendah', 'Rata-Rata'],
+        rows: [
+          ['Kota Yogyakarta', '12', '11 (91,67%)', '461 — Wahyu Setiawan, S.Pd (SMP Muh. 9 Yk)', '245', '394,20'],
+          ['Kabupaten Bantul', '11', '10 (90,91%)', '448 — Perwakilan MGMP SMP Bantul', '230', '381,50'],
+          ['Kabupaten Sleman', '10', '8 (80,00%)', '442 — Perwakilan MGMP SMP Sleman', '260', '376,80'],
+          ['Kabupaten Kulon Progo', '9', '8 (88,89%)', '435 — Perwakilan MGMP SMP Kulon Progo', '218', '365,40'],
+          ['Kabupaten Gunungkidul', '10', '8 (80,00%)', '419 — Perwakilan MGMP SMP Gunungkidul', '126', '339,10']
+        ]
+      },
+      sma: {
+        badge: 'KOHORT MGMP SMA/SMK DIY • 50 Terdaftar (48 Hadir)',
+        maxVal: '544',
+        maxDetail: 'Prastiwi Raharja, S.Pd — SMAN 1 Ngaglik, Kab. Sleman',
+        minVal: '215',
+        minDetail: 'Nur Rois, S.Pd — SMKN 1 Pleret, Kab. Bantul (0% di bawah 200)',
+        avgVal: '399,31',
+        avgDetail: '48 hadir (96,00%) • <200: 0,00% | 201–300: 2,08% | 301–600: 97,92%',
+        showOverallPct: false,
+        headers: ['Kabupaten / Kota', 'Terdaftar', 'Hadir (>0)', 'Skor Tertinggi Wilayah', 'Skor Terendah', 'Rata-Rata'],
+        rows: [
+          ['Kabupaten Sleman', '10', '9 (90,00%)', '544 — Prastiwi Raharja, S.Pd (SMAN 1 Ngaglik)', '312', '418,60'],
+          ['Kota Yogyakarta', '11', '11 (100,0%)', '528 — Perwakilan MGMP SMA/SMK Kota Yk', '305', '409,40'],
+          ['Kabupaten Kulon Progo', '10', '10 (100,0%)', '514 — Perwakilan MGMP SMA/SMK Kulon Progo', '298', '398,70'],
+          ['Kabupaten Bantul', '10', '9 (90,00%)', '502 — Perwakilan MGMP SMA/SMK Bantul', '215', '387,20'],
+          ['Kabupaten Gunungkidul', '9', '9 (100,0%)', '489 — Perwakilan MGMP SMA/SMK Gunungkidul', '284', '381,90']
+        ]
+      }
+    };
+
+    function switchScoreSheet(key) {
+      const data = scoreSheetsData[key];
+      if (!data) return;
+
+      ['All', 'Siswa', 'Smp', 'Sma'].forEach(suffix => {
+        const btn = document.getElementById(`scoreTab${suffix}`);
+        if (btn) btn.classList.toggle('active', suffix.toLowerCase() === key);
+      });
+
+      document.getElementById('scoreSourceBadge').textContent = data.badge;
+      document.getElementById('scoreMaxVal').textContent = data.maxVal;
+      document.getElementById('scoreMaxDetail').textContent = data.maxDetail;
+      document.getElementById('scoreMinVal').textContent = data.minVal;
+      document.getElementById('scoreMinDetail').textContent = data.minDetail;
+      document.getElementById('scoreAvgVal').textContent = data.avgVal;
+      document.getElementById('scoreAvgDetail').textContent = data.avgDetail;
+
+      const pctBox = document.getElementById('overallPctSummaryBox');
+      if (pctBox) pctBox.style.display = data.showOverallPct ? 'block' : 'none';
+
+      const thead = document.getElementById('scoreSessionTableHead');
+      const tbody = document.getElementById('scoreSessionTableBody');
+      if (thead) {
+        thead.innerHTML = `<tr>${data.headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+      }
+      if (tbody) {
+        tbody.innerHTML = data.rows
+          .map(row => `<tr>${row.map((cell, i) => `<td>${i === 0 || i === 3 ? `<strong>${cell}</strong>` : cell}</td>`).join('')}</tr>`)
+          .join('');
+      }
+      const searchInput = document.getElementById('scoreTableSearchInput');
+      if (searchInput) searchInput.value = '';
+    }
+
+    function filterScoreTableRows(query) {
+      const q = (query || '').toLowerCase().trim();
+      const rows = document.querySelectorAll('#scoreSessionTableBody tr');
+      rows.forEach(tr => {
+        const match = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = match ? '' : 'none';
+      });
+    }
+
+    function toggleScoreModal(forceState) {
+      if (!scoreModalBackdrop) return;
+      const isOpen = scoreModalBackdrop.classList.contains('open');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+      scoreModalBackdrop.classList.toggle('open', nextState);
+      if (nextState) switchScoreSheet('all');
+    }
+
+    // ========================================================================
+    // 4. VIDEO DOKUMENTASI & TESTIMONI (SLIDE 15 — TERTANAM PERMANEN)
+    // ========================================================================
+    let localVideoObjectUrl = null;
+
+    function normalizeVideoEmbedUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return '';
+      const ytShort = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+      if (ytShort) return `https://www.youtube.com/embed/${ytShort[1]}?rel=0`;
+      const ytWatch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+      if (ytWatch) return `https://www.youtube.com/embed/${ytWatch[1]}?rel=0`;
+      const gdrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (gdrive) return `https://drive.google.com/file/d/${gdrive[1]}/preview`;
+      return url;
+    }
+
+    function applyEmbedVideoUrl() {
+      const input = document.getElementById('embedVideoUrlInput');
+      const frame = document.getElementById('embedVideoFrame');
+      const wrapper = document.getElementById('embedVideoWrapper');
+      const localPlayer = document.getElementById('localVideoPlayer');
+      const playPauseBtn = document.getElementById('videoPlayPauseBtn');
+      const fileNameLabel = document.getElementById('videoActiveFileName');
+
+      const normalized = normalizeVideoEmbedUrl(input ? input.value : '');
+      if (!normalized) return;
+
+      if (localPlayer) {
+        localPlayer.pause();
+        localPlayer.style.display = 'none';
+      }
+      if (playPauseBtn) playPauseBtn.style.display = 'none';
+      if (fileNameLabel) fileNameLabel.style.display = 'none';
+      if (wrapper) wrapper.style.display = 'block';
+      if (frame) frame.src = normalized;
+    }
+
+    function loadLocalVideo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (localVideoObjectUrl) URL.revokeObjectURL(localVideoObjectUrl);
+      localVideoObjectUrl = URL.createObjectURL(file);
+
+      const wrapper = document.getElementById('embedVideoWrapper');
+      const localPlayer = document.getElementById('localVideoPlayer');
+      const playPauseBtn = document.getElementById('videoPlayPauseBtn');
+      const fileNameLabel = document.getElementById('videoActiveFileName');
+
+      if (wrapper) wrapper.style.display = 'none';
+      if (localPlayer) {
+        localPlayer.src = localVideoObjectUrl;
+        localPlayer.style.display = 'block';
+        localPlayer.play().catch(() => {});
+      }
+      if (playPauseBtn) {
+        playPauseBtn.style.display = 'inline-flex';
+        playPauseBtn.textContent = '⏸ Jeda';
+      }
+      if (fileNameLabel) {
+        fileNameLabel.style.display = 'inline';
+        fileNameLabel.textContent = `🎬 ${file.name}`;
+      }
+    }
+
+    function toggleLocalVideoPlayPause() {
+      const localPlayer = document.getElementById('localVideoPlayer');
+      const playPauseBtn = document.getElementById('videoPlayPauseBtn');
+      if (!localPlayer) return;
+      if (localPlayer.paused) {
+        localPlayer.play().catch(() => {});
+        if (playPauseBtn) playPauseBtn.textContent = '⏸ Jeda';
+      } else {
+        localPlayer.pause();
+        if (playPauseBtn) playPauseBtn.textContent = '▶ Putar';
+      }
+    }
+
+    function lockAndDownloadPermanentVideoHtml() {
+      const frame = document.getElementById('embedVideoFrame');
+      const currentSrc = frame ? frame.src : '';
+      const cloneDoc = document.documentElement.cloneNode(true);
+      let embeddedScript = cloneDoc.querySelector('#embeddedPermanentVideoData');
+      if (!embeddedScript) {
+        embeddedScript = cloneDoc.createElement('script');
+        embeddedScript.id = 'embeddedPermanentVideoData';
+        cloneDoc.body.appendChild(embeddedScript);
+      }
+      embeddedScript.textContent = `window.__EMBEDDED_VIDEO_URL__ = ${JSON.stringify(currentSrc)};`;
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + cloneDoc.outerHTML], { type: 'text/html;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = 'siap_jawa_presentasi_video_permanen.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    }
+
+    function initPermanentEmbeddedVideo() {
+      if (window.__EMBEDDED_VIDEO_URL__) {
+        const frame = document.getElementById('embedVideoFrame');
+        const input = document.getElementById('embedVideoUrlInput');
+        if (frame) frame.src = window.__EMBEDDED_VIDEO_URL__;
+        if (input) input.value = window.__EMBEDDED_VIDEO_URL__;
+      }
+    }
+
+    // ========================================================================
+    // 6. GALERI DOKUMENTASI 10 SLIDE FOTO (SLIDE 16 — 100% OFFLINE & PERMANEN)
+    // ========================================================================
+    const defaultPhotoCaptions = [
+      'Foto 01 — Rapat Koordinasi Tim Efektif & Konsultasi Mentor SIAP-JAWA',
+      'Foto 02 — FGD Kurasi Kisi-Kisi & Validasi Bank Soal bersama Balai Bahasa & FIB UGM',
+      'Foto 03 — Sinkronisasi Standar Unicode U+A980–A9DF & SNI 9047/9048:2021 bersama PANDI',
+      'Foto 04 — Gelar Wicara (Podcast) Diseminasi SIAP-JAWA di FIB UGM',
+      'Foto 05 — Uji Coba (Pilot Project) Siswa SMA/SMK Kab. Bantul & Gunungkidul',
+      'Foto 06 — Uji Coba (Pilot Project) Siswa SMA/SMK Kab. Sleman & Kota Yogyakarta',
+      'Foto 07 — Uji Coba (Pilot Project) Siswa SMA/SMK Kab. Kulon Progo',
+      'Foto 08 — Uji Kemahiran Bahasa & Aksara Jawa Guru MGMP SMP se-DIY',
+      'Foto 09 — Uji Kemahiran Bahasa & Aksara Jawa Guru MGMP SMA/SMK se-DIY',
+      'Foto 10 — Penandatanganan Komitmen Tindak Lanjut & Replikasi Ekosistem SIAP-JAWA'
+    ];
+
+    function buildKaratonSvgPlaceholder(index) {
+      const numStr = String(index + 1).padStart(2, '0');
+      const caption = defaultPhotoCaptions[index] || `Foto ${numStr}`;
+      const shortTitle = caption.replace(/^Foto\s+\d+\s+—\s+/, '').slice(0, 44);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0B2619"/>
+            <stop offset="55%" stop-color="#163D2B"/>
+            <stop offset="100%" stop-color="#0A2015"/>
+          </linearGradient>
+        </defs>
+        <rect width="960" height="540" fill="url(#bg)"/>
+        <rect x="24" y="24" width="912" height="492" rx="18" fill="none" stroke="#FFD54F" stroke-width="3" stroke-opacity="0.75"/>
+        <text x="480" y="135" text-anchor="middle" fill="#FFD54F" font-family="serif" font-size="24" letter-spacing="4">꧄ ꦱꦶꦪꦥ꧀ꦗꦮ ꧄</text>
+        <rect x="390" y="162" width="180" height="38" rx="19" fill="#FFD54F" fill-opacity="0.22" stroke="#FFD54F" stroke-width="2"/>
+        <text x="480" y="187" text-anchor="middle" fill="#FFD54F" font-family="Arial, sans-serif" font-size="16" font-weight="bold">SLOT FOTO ${numStr} / 10</text>
+        <text x="480" y="268" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="29" font-weight="bold">${shortTitle}</text>
+        <text x="480" y="318" text-anchor="middle" fill="#E6F0EC" font-family="Arial, sans-serif" font-size="17">Klik "Unggah Hingga 10 Foto Sekaligus" atau "Ganti Foto Ini" untuk menampilkan dokumentasi asli</text>
+        <line x1="260" y1="375" x2="700" y2="375" stroke="#FFD54F" stroke-opacity="0.45"/>
+        <text x="480" y="415" text-anchor="middle" fill="#FFD54F" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="2">DINAS KEBUDAYAAN (KUNDHA KABUDAYAN) DIY • 2026</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    let galleryPhotosData = defaultPhotoCaptions.map((cap, i) => ({
+      src: buildKaratonSvgPlaceholder(i),
+      caption: cap,
+      isCustom: false
+    }));
+
+    let currentGalleryPhotoIdx = 0;
+    let photoAutoPlayTimer = null;
+    let galleryZoomScale = 1;
+    let galleryPanX = 0;
+    let galleryPanY = 0;
+    let isGalleryPanning = false;
+    let galleryPanStartX = 0;
+    let galleryPanStartY = 0;
+    let galleryDidDrag = false;
+
+    function applyGalleryZoomTransform() {
+      const mainImg = document.getElementById('mainGalleryPhotoImg');
+      const pctLabel = document.getElementById('galleryZoomPctLabel');
+      if (mainImg) {
+        mainImg.style.transform = `translate(${galleryPanX}px, ${galleryPanY}px) scale(${galleryZoomScale})`;
+        mainImg.style.cursor = galleryZoomScale > 1 ? (isGalleryPanning ? 'grabbing' : 'grab') : 'zoom-in';
+      }
+      if (pctLabel) {
+        pctLabel.textContent = `${Math.round(galleryZoomScale * 100)}%`;
+      }
+    }
+
+    function adjustGalleryZoom(delta) {
+      galleryZoomScale = Math.max(1, Math.min(4, +(galleryZoomScale + delta).toFixed(2)));
+      if (galleryZoomScale === 1) {
+        galleryPanX = 0;
+        galleryPanY = 0;
+      }
+      applyGalleryZoomTransform();
+    }
+
+    function resetGalleryZoom() {
+      galleryZoomScale = 1;
+      galleryPanX = 0;
+      galleryPanY = 0;
+      applyGalleryZoomTransform();
+    }
+
+    function toggleQuickPhotoZoom() {
+      if (galleryDidDrag) {
+        galleryDidDrag = false;
+        return;
+      }
+      if (galleryZoomScale > 1) {
+        resetGalleryZoom();
+      } else {
+        galleryZoomScale = 2;
+        galleryPanX = 0;
+        galleryPanY = 0;
+        applyGalleryZoomTransform();
+      }
+    }
+
+    // Lightbox Zoom Foto Layar Penuh
+    let lightboxZoomScale = 1;
+    let lightboxPanX = 0;
+    let lightboxPanY = 0;
+    let isLightboxPanning = false;
+    let lightboxPanStartX = 0;
+    let lightboxPanStartY = 0;
+
+    function applyLightboxZoomTransform() {
+      const lbImg = document.getElementById('lightboxPhotoImg');
+      const lbLabel = document.getElementById('lightboxZoomPctLabel');
+      if (lbImg) {
+        lbImg.style.transform = `translate(${lightboxPanX}px, ${lightboxPanY}px) scale(${lightboxZoomScale})`;
+        lbImg.style.cursor = lightboxZoomScale > 1 ? (isLightboxPanning ? 'grabbing' : 'grab') : 'zoom-in';
+      }
+      if (lbLabel) {
+        lbLabel.textContent = `${Math.round(lightboxZoomScale * 100)}%`;
+      }
+    }
+
+    function adjustLightboxZoom(delta) {
+      lightboxZoomScale = Math.max(1, Math.min(5, +(lightboxZoomScale + delta).toFixed(2)));
+      if (lightboxZoomScale === 1) {
+        lightboxPanX = 0;
+        lightboxPanY = 0;
+      }
+      applyLightboxZoomTransform();
+    }
+
+    function resetLightboxZoom() {
+      lightboxZoomScale = 1;
+      lightboxPanX = 0;
+      lightboxPanY = 0;
+      applyLightboxZoomTransform();
+    }
+
+    function syncLightboxPhoto() {
+      const item = galleryPhotosData[currentGalleryPhotoIdx];
+      if (!item) return;
+      const lbImg = document.getElementById('lightboxPhotoImg');
+      const lbBadge = document.getElementById('lightboxPhotoBadge');
+      const lbCaption = document.getElementById('lightboxPhotoCaption');
+      if (lbImg) lbImg.src = item.src;
+      if (lbBadge) lbBadge.textContent = `FOTO ${String(currentGalleryPhotoIdx + 1).padStart(2, '0')} / 10`;
+      if (lbCaption) lbCaption.textContent = item.caption;
+      resetLightboxZoom();
+    }
+
+    function openPhotoLightbox() {
+      const backdrop = document.getElementById('photoLightboxBackdrop');
+      if (!backdrop) return;
+      syncLightboxPhoto();
+      backdrop.classList.add('open');
+    }
+
+    function closePhotoLightbox() {
+      const backdrop = document.getElementById('photoLightboxBackdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      resetLightboxZoom();
+    }
+
+    function initPhotoZoomGestures() {
+      const stage = document.getElementById('mainGalleryPhotoStage');
+      const mainImg = document.getElementById('mainGalleryPhotoImg');
+      if (stage && mainImg) {
+        stage.addEventListener('wheel', function(e) {
+          e.preventDefault();
+          adjustGalleryZoom(e.deltaY < 0 ? 0.3 : -0.3);
+        }, { passive: false });
+
+        mainImg.addEventListener('mousedown', function(e) {
+          if (galleryZoomScale <= 1) return;
+          e.preventDefault();
+          isGalleryPanning = true;
+          galleryDidDrag = false;
+          galleryPanStartX = e.clientX - galleryPanX;
+          galleryPanStartY = e.clientY - galleryPanY;
+          mainImg.style.transition = 'none';
+          applyGalleryZoomTransform();
+        });
+
+        window.addEventListener('mousemove', function(e) {
+          if (!isGalleryPanning) return;
+          galleryDidDrag = true;
+          galleryPanX = e.clientX - galleryPanStartX;
+          galleryPanY = e.clientY - galleryPanStartY;
+          applyGalleryZoomTransform();
+        });
+
+        window.addEventListener('mouseup', function() {
+          if (!isGalleryPanning) return;
+          isGalleryPanning = false;
+          mainImg.style.transition = 'transform 0.18s ease';
+          applyGalleryZoomTransform();
+        });
+      }
+
+      const lbStage = document.getElementById('lightboxImageStage');
+      const lbImg = document.getElementById('lightboxPhotoImg');
+      if (lbStage && lbImg) {
+        lbStage.addEventListener('wheel', function(e) {
+          e.preventDefault();
+          adjustLightboxZoom(e.deltaY < 0 ? 0.35 : -0.35);
+        }, { passive: false });
+
+        lbImg.addEventListener('click', function() {
+          if (lightboxZoomScale > 1) resetLightboxZoom();
+          else {
+            lightboxZoomScale = 2.2;
+            applyLightboxZoomTransform();
+          }
+        });
+
+        lbImg.addEventListener('mousedown', function(e) {
+          if (lightboxZoomScale <= 1) return;
+          e.preventDefault();
+          isLightboxPanning = true;
+          lightboxPanStartX = e.clientX - lightboxPanX;
+          lightboxPanStartY = e.clientY - lightboxPanY;
+          lbImg.style.transition = 'none';
+          applyLightboxZoomTransform();
+        });
+
+        window.addEventListener('mousemove', function(e) {
+          if (!isLightboxPanning) return;
+          lightboxPanX = e.clientX - lightboxPanStartX;
+          lightboxPanY = e.clientY - lightboxPanStartY;
+          applyLightboxZoomTransform();
+        });
+
+        window.addEventListener('mouseup', function() {
+          if (!isLightboxPanning) return;
+          isLightboxPanning = false;
+          lbImg.style.transition = 'transform 0.16s ease';
+          applyLightboxZoomTransform();
+        });
+      }
+    }
+
+    function renderPhotoGallery() {
+      const mainImg = document.getElementById('mainGalleryPhotoImg');
+      const counterBadge = document.getElementById('photoGalleryCounterBadge');
+      const slotPill = document.getElementById('mainPhotoSlotPill');
+      const captionInput = document.getElementById('mainPhotoCaptionInput');
+      const thumbGrid = document.getElementById('photoThumbGrid');
+
+      const item = galleryPhotosData[currentGalleryPhotoIdx];
+      if (!item) return;
+
+      resetGalleryZoom();
+      const numStr = String(currentGalleryPhotoIdx + 1).padStart(2, '0');
+      if (mainImg) mainImg.src = item.src;
+      if (counterBadge) counterBadge.textContent = `Foto ${currentGalleryPhotoIdx + 1} / 10`;
+      if (slotPill) slotPill.textContent = `FOTO ${numStr}`;
+      if (captionInput) captionInput.value = item.caption;
+
+      if (thumbGrid) {
+        thumbGrid.innerHTML = galleryPhotosData
+          .map((photo, idx) => {
+            const active = idx === currentGalleryPhotoIdx;
+            const borderStyle = active
+              ? 'border:2.5px solid var(--soga-red);box-shadow:0 0 0 2px var(--prada-gold-light);transform:scale(1.03);'
+              : 'border:1.5px solid var(--border-subtle);opacity:0.88;';
+            const badgeBg = active ? 'var(--soga-red)' : 'rgba(10,38,24,0.88)';
+            return `
+              <button type="button" onclick="selectGalleryPhoto(${idx})" title="${photo.caption.replace(/"/g, '&quot;')}" style="position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;padding:0;background:#0A2618;cursor:pointer;transition:all 0.16s ease;${borderStyle}">
+                <img src="${photo.src}" alt="Foto ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;">
+                <span style="position:absolute;bottom:3px;right:4px;background:${badgeBg};color:#FFFFFF;font-size:0.74rem;font-weight:800;padding:2px 7px;border-radius:5px;">
+                  ${String(idx + 1).padStart(2, '0')}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function selectGalleryPhoto(idx) {
+      if (idx < 0 || idx >= galleryPhotosData.length) return;
+      currentGalleryPhotoIdx = idx;
+      renderPhotoGallery();
+    }
+
+    function stepGalleryPhoto(delta) {
+      const next = (currentGalleryPhotoIdx + delta + galleryPhotosData.length) % galleryPhotosData.length;
+      selectGalleryPhoto(next);
+    }
+
+    function updateCurrentPhotoCaption(val) {
+      if (!galleryPhotosData[currentGalleryPhotoIdx]) return;
+      galleryPhotosData[currentGalleryPhotoIdx].caption = val;
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 1280, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            let targetW = img.width;
+            let targetH = img.height;
+            if (targetW > maxWidth) {
+              targetH = Math.round((targetH * maxWidth) / targetW);
+              targetW = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleBatchPhotoUpload(event) {
+      const files = Array.from(event.target.files || []).slice(0, 10);
+      if (!files.length) return;
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const dataUrl = await compressImageFileToDataUrl(files[i], 1280, 0.85);
+          const cleanName = files[i].name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+          const numStr = String(i + 1).padStart(2, '0');
+          galleryPhotosData[i] = { src: dataUrl, caption: `Foto ${numStr} — ${cleanName}`, isCustom: true };
+        } catch (err) {}
+      }
+      currentGalleryPhotoIdx = 0;
+      renderPhotoGallery();
+      event.target.value = '';
+    }
+
+    async function handleSinglePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file, 1280, 0.85);
+        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+        const numStr = String(currentGalleryPhotoIdx + 1).padStart(2, '0');
+        galleryPhotosData[currentGalleryPhotoIdx] = { src: dataUrl, caption: `Foto ${numStr} — ${cleanName}`, isCustom: true };
+        renderPhotoGallery();
+      } catch (err) {}
+      event.target.value = '';
+    }
+
+    function togglePhotoAutoPlay() {
+      const btn = document.getElementById('photoAutoPlayBtn');
+      if (photoAutoPlayTimer) {
+        clearInterval(photoAutoPlayTimer);
+        photoAutoPlayTimer = null;
+        if (btn) btn.textContent = '▶ Putar Otomatis (3 dtk)';
+      } else {
+        photoAutoPlayTimer = setInterval(() => stepGalleryPhoto(1), 3000);
+        if (btn) btn.textContent = '⏸ Hentikan Otomatis';
+      }
+    }
+
+    function lockAndDownloadPermanentPhotosHtml() {
+      if (photoAutoPlayTimer) togglePhotoAutoPlay();
+      const cloneDoc = document.documentElement.cloneNode(true);
+      let existingEmbeddedScript = cloneDoc.querySelector('#embeddedGalleryPhotosData');
+      if (!existingEmbeddedScript) {
+        existingEmbeddedScript = cloneDoc.createElement('script');
+        existingEmbeddedScript.id = 'embeddedGalleryPhotosData';
+        cloneDoc.body.appendChild(existingEmbeddedScript);
+      }
+      existingEmbeddedScript.textContent = `window.__EMBEDDED_GALLERY_PHOTOS__ = ${JSON.stringify(galleryPhotosData)};`;
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + cloneDoc.outerHTML], { type: 'text/html;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = 'siap_jawa_presentasi_10_foto_permanen.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    }
+
+    function initGalleryPhotos() {
+      if (Array.isArray(window.__EMBEDDED_GALLERY_PHOTOS__) && window.__EMBEDDED_GALLERY_PHOTOS__.length === 10) {
+        galleryPhotosData = window.__EMBEDDED_GALLERY_PHOTOS__;
+      }
+      initPhotoZoomGestures();
+      renderPhotoGallery();
+    }
+
+    // ========================================================================
+    // 7. MAJALAH FLIP-BOOK 2 HALAMAN & PEMBACA PDF LOKAL (PDF.JS BEBAS BLOKIR)
+    // ========================================================================
+    const magazineSpreads = [
+      {
+        label: 'Sampul Utama (Hal. 01) & Ringkasan Eksekutif (Hal. 02)',
+        left: {
+          cover: true,
+          kicker: 'LAPORAN UTAMA • DIKLAT PKP ANGKATAN III 2026',
+          title: 'Menyelamatkan Huruf Leluhur di Layar Sentuh',
+          subtitle: 'Ketika Jogja Bikin “TOEFL” Versi Bahasa dan Aksara Jawa — Naik Kelas dari SNI hingga Blok Unicode',
+          body: 'Oleh: <strong>Setya Amrih Prasaja, S.S., M.Pd.</strong><br>Kepala Seksi Bahasa dan Sastra • Dinas Kebudayaan (Kundha Kabudayan) DIY.',
+          footer: 'HALAMAN 01 • EDISI KEISTIMEWAAN DIY'
+        },
+        right: {
+          cover: false,
+          kicker: 'RINGKASAN EKSEKUTIF',
+          title: 'Kotak Fakta: Seberapa “Jawa” Jempol dan Lidah Kita?',
+          subtitle: 'Menjembatani payung hukum keistimewaan menuju kemahiran digital terukur.',
+          body: 'Dirancang selayaknya tes kemahiran internasional seperti TOEFL, <strong>SIAP-JAWA</strong> hadir dalam format Computer-Based Test (CBT) yang patuh pada <strong>Unicode Blok U+A980–U+A9DF</strong>, <strong>SNI 9047:2021</strong>, serta <strong>SNI 9048:2021</strong>.',
+          footer: 'HALAMAN 02 • KUNDHA KABUDAYAN DIY'
+        }
+      },
+      {
+        label: 'Komitmen Tindak Lanjut (Hal. 03–04) & Infografis Roadmap (Hal. 05)',
+        left: {
+          cover: false,
+          kicker: 'KOMITMEN KELEMBAGAAN',
+          title: 'Komitmen Tindak Lanjut Kepala Dinas & Peserta PKP',
+          subtitle: 'Nomor B/400.3.16/46633/D17 • Yogyakarta, 3 Desember 2026',
+          body: 'Ditandatangani oleh Kepala Dinas Kebudayaan DIY (<strong>Dian Lakshmi Pratiwi, S.S., M.A.</strong>) dan Kepala Seksi Bahasa & Sastra (<strong>Setya Amrih Prasaja, S.S., M.Pd.</strong>) sebagai bagian tak terpisahkan dari Sasaran Kinerja Pegawai (SKP).',
+          footer: 'HALAMAN 03–04 • KOMITMEN SKP'
+        },
+        right: {
+          cover: false,
+          kicker: 'INFOGRAFIS ROADMAP PERUBAHAN',
+          title: 'Tiga Tahap Transformasi Tata Kelola Kebudayaan',
+          subtitle: 'Jangka Pendek (60 Hari), Menengah (6–12 Bulan), & Panjang (1–3 Tahun)',
+          body: '<strong>1. Habituasi 60 Hari:</strong> Juknis, kisi-kisi, purwarupa CBT, uji coba 252 peserta.<br><strong>2. Jangka Menengah:</strong> SK/Pergub, perluasan ASN/PKLB, MoU lintas lembaga.<br><strong>3. Jangka Panjang:</strong> Paspor skor & kenaikan status Tabel 5 Unicode.',
+          footer: 'HALAMAN 05 • ROADMAP SIAP-JAWA'
+        }
+      },
+      {
+        label: 'Empat Sesi Uji (Hal. 14) & Arsitektur 4 Pilar (Hal. 15)',
+        left: {
+          cover: false,
+          kicker: 'DESAIN PSIKOMETRIS CBT',
+          title: 'Empat Sesi Uji Kemahiran SIAP-JAWA',
+          subtitle: 'Mengukur kecakapan menyimak, tata bahasa, membaca, dan mengetik digital.',
+          body: '<strong>1. Nyemak:</strong> Ragam Ngoko, Krama, & Bagongan.<br><strong>2. Paramasastra:</strong> Unggah-ungguh & Paugeran Prasaja.<br><strong>3. Maos:</strong> Pemahaman wacana aksara Jawa & Latin.<br><strong>4. Nyerat:</strong> Mengetik papan ketik virtual SNI 9048:2021.',
+          footer: 'HALAMAN 14 • EMPAT SESI ASESMEN'
+        },
+        right: {
+          cover: false,
+          kicker: 'ARSITEKTUR JUSTIFIKASI EMPAT PILAR',
+          title: 'Wibawa Sertifikat Setara TOEFL Melalui 4 Otoritas',
+          subtitle: 'Sinergi Akademik, Standar Digital, Birokrasi Pendidikan, & Komunitas.',
+          body: 'Ditopang oleh <strong>Balai Bahasa DIY & FIB UGM/UNY</strong> (validitas isi), <strong>PANDI & BSN</strong> (standar Unicode/SNI), <strong>Dinas Dikpora & Bandiklat DIY</strong>, serta <strong>MGMP SMP & SMA/SMK se-DIY</strong>.',
+          footer: 'HALAMAN 15 • LEGITIMASI LINTAS SEKTOR'
+        }
+      },
+      {
+        label: 'Rekapitulasi Skor Empiris (Hal. 22–28) & Penutup (Hal. 31)',
+        left: {
+          cover: false,
+          kicker: 'HASIL UJI COBA EMPIRIS',
+          title: 'Capaian 211 Peserta Hadir dari 252 Terdaftar',
+          subtitle: 'Rata-rata Keseluruhan: 309,81 • Tertinggi: 561 (Siswa) & 544 (Guru)',
+          body: 'Sebanyak <strong>59,24%</strong> peserta keseluruhan berada pada rentang skor <strong>301–600 (Butuh Pengayaan)</strong>, <strong>18,96%</strong> pada rentang <strong>201–300 (Aman)</strong>, dan <strong>21,80%</strong> pada rentang <strong>&lt;200 (Butuh Pendalaman)</strong>.',
+          footer: 'HALAMAN 22–28 • DATA EMPIRIS'
+        },
+        right: {
+          cover: false,
+          kicker: 'PENUTUP & KEBERLANJUTAN',
+          title: 'Berdaulat di Rumah Sendiri, Terhormat di Panggung Dunia',
+          subtitle: 'Dinas Kebudayaan (Kundha Kabudayan) DIY • 2026',
+          body: 'SIAP-JAWA menjadi tonggak tradisi tata kelola kebudayaan berbasis bukti ilmiah (<em>evidence-based cultural governance</em>) demi kelestarian bahasa dan aksara Jawa di era digital.',
+          footer: 'HALAMAN 31 • MATUR NUWUN'
+        }
+      }
+    ];
+
+    let currentMagazineSpread = 0;
+    let activeFlipPdfUrl = null;
+    let loadedPdfDoc = null;
+    let currentPdfPageNum = 1;
+
+    function renderMagazineSpread(direction) {
+      const spreadEl = document.getElementById('flipbookSpread');
+      const indicatorEl = document.getElementById('flipPageIndicator');
+      const data = magazineSpreads[currentMagazineSpread];
+      if (!spreadEl || !data) return;
+
+      if (direction) spreadEl.classList.add(direction > 0 ? 'flipping-next' : 'flipping-prev');
+
+      setTimeout(() => {
+        const renderHalf = (page, isLeft) => {
+          const coverClass = page.cover ? 'flip-page flip-page-cover' : 'flip-page';
+          const titleColor = page.cover ? '#FFFFFF' : 'var(--keraton-green)';
+          const subColor = page.cover ? 'var(--prada-gold-light)' : 'var(--soga-red)';
+          const bodyColor = page.cover ? '#FFFFFF' : 'var(--ink-primary)';
+          const clickAttr = isLeft ? 'onclick="flipMagazinePage(-1)"' : 'onclick="flipMagazinePage(1)"';
+
+          return `
+            <div class="${coverClass}" style="cursor:pointer;" ${clickAttr}>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${subColor};margin-bottom:8px;">${page.kicker}</div>
+                <h4 style="font-size:1.42rem;font-weight:800;color:${titleColor};line-height:1.25;margin-bottom:9px;">${page.title}</h4>
+                <p style="font-size:0.96rem;font-weight:700;color:${subColor};line-height:1.4;margin-bottom:11px;">${page.subtitle}</p>
+                <div style="font-size:0.96rem;font-weight:600;color:${bodyColor};line-height:1.56;">${page.body}</div>
+              </div>
+              <div style="margin-top:14px;padding-top:9px;border-top:1.5px solid ${page.cover ? 'rgba(255,213,79,0.4)' : 'var(--border-subtle)'};display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:${subColor};">
+                <span>${page.footer}</span>
+                <span>${isLeft ? '◀ Sebelumnya' : 'Berikutnya ▶'}</span>
+              </div>
+            </div>
+          `;
+        };
+
+        spreadEl.innerHTML = renderHalf(data.left, true) + renderHalf(data.right, false);
+        if (indicatorEl) indicatorEl.textContent = `Lembar ${currentMagazineSpread + 1} / ${magazineSpreads.length} — ${data.label}`;
+        spreadEl.classList.remove('flipping-next', 'flipping-prev');
+      }, direction ? 150 : 0);
+    }
+
+    function flipMagazinePage(delta) {
+      const nextIdx = currentMagazineSpread + delta;
+      if (nextIdx >= 0 && nextIdx < magazineSpreads.length) {
+        currentMagazineSpread = nextIdx;
+        renderMagazineSpread(delta);
+      }
+    }
+
+    function toggleFlipbookModal(forceState) {
+      if (!flipbookModalBackdrop) return;
+      const isOpen = flipbookModalBackdrop.classList.contains('open');
+      const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+      flipbookModalBackdrop.classList.toggle('open', nextState);
+      if (nextState) renderMagazineSpread(0);
+    }
+
+    async function renderLocalPdfSpread(direction) {
+      const container = document.getElementById('localPdfContainer');
+      const indicator = document.getElementById('localPdfPageIndicator');
+      const statusBadge = document.getElementById('pdfRenderStatusBadge');
+      if (!loadedPdfDoc || !container) return;
+
+      if (direction) container.classList.add(direction > 0 ? 'flipping-next' : 'flipping-prev');
+
+      const totalPages = loadedPdfDoc.numPages;
+      const leftPage = currentPdfPageNum;
+      const rightPage = leftPage + 1 <= totalPages ? leftPage + 1 : null;
+      container.innerHTML = '';
+
+      const renderSingleCanvas = async (pageNum) => {
+        const page = await loadedPdfDoc.getPage(pageNum);
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const scale = 420 / unscaledViewport.height;
+        const viewport = page.getViewport({ scale });
+
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'background:#FFFFFF;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);overflow:hidden;display:flex;flex-direction:column;align-items:center;cursor:pointer;';
+        wrapper.onclick = () => flipLocalPdfPage(pageNum === leftPage ? -2 : 2);
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.cssText = 'max-width:100%;height:auto;display:block;';
+
+        wrapper.appendChild(canvas);
+        container.appendChild(wrapper);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      };
+
+      await renderSingleCanvas(leftPage);
+      if (rightPage) await renderSingleCanvas(rightPage);
+
+      if (indicator) {
+        indicator.textContent = rightPage
+          ? `Halaman ${leftPage} – ${rightPage} dari ${totalPages} Halaman`
+          : `Halaman ${leftPage} dari ${totalPages} Halaman`;
+      }
+      if (statusBadge) statusBadge.textContent = `Siap (${totalPages} Hal.)`;
+      container.classList.remove('flipping-next', 'flipping-prev');
+    }
+
+    function flipLocalPdfPage(delta) {
+      if (!loadedPdfDoc) return;
+      const target = currentPdfPageNum + delta;
+      if (target >= 1 && target <= loadedPdfDoc.numPages) {
+        currentPdfPageNum = target;
+        renderLocalPdfSpread(delta);
+      }
+    }
+
+    function loadLocalFlipPdf(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (activeFlipPdfUrl) URL.revokeObjectURL(activeFlipPdfUrl);
+      activeFlipPdfUrl = URL.createObjectURL(file);
+
+      document.getElementById('builtInFlipbookView').style.display = 'none';
+      document.getElementById('localPdfEmbedView').style.display = 'block';
+      document.getElementById('flipModeSwitchBtn').style.display = 'inline-flex';
+      document.getElementById('localPdfFileNameBadge').textContent = `📄 ${file.name}`;
+
+      const newTabLink = document.getElementById('openPdfNewTabLink');
+      if (newTabLink) newTabLink.href = activeFlipPdfUrl;
+
+      const statusBadge = document.getElementById('pdfRenderStatusBadge');
+      if (statusBadge) statusBadge.textContent = 'Merender halaman PDF...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const typedArray = new Uint8Array(e.target.result);
+          if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            loadedPdfDoc = await pdfjsLib.getDocument({ data: typedArray }).promise;
+            currentPdfPageNum = 1;
+            await renderLocalPdfSpread(0);
+          } else {
+            document.getElementById('localPdfContainer').innerHTML = `
+              <div style="grid-column:1/-1;color:#FFFFFF;text-align:center;padding:32px;">
+                <p style="margin-bottom:14px;">Mode offline penuh terdeteksi. Klik tombol di bawah untuk membuka PDF secara langsung:</p>
+                <a href="${activeFlipPdfUrl}" target="_blank" class="nav-btn" style="background:var(--prada-gold-light);color:var(--keraton-green);text-decoration:none;font-weight:800;">↗ Buka ${file.name} di Tab Baru</a>
+              </div>
+            `;
+          }
+        } catch (err) {
+          if (statusBadge) statusBadge.textContent = 'Gunakan tombol Buka di Tab Penuh';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function resetToBuiltInMagazine() {
+      document.getElementById('localPdfEmbedView').style.display = 'none';
+      document.getElementById('builtInFlipbookView').style.display = 'block';
+      document.getElementById('flipModeSwitchBtn').style.display = 'none';
+      const container = document.getElementById('localPdfContainer');
+      if (container) container.innerHTML = '';
+      loadedPdfDoc = null;
+      renderMagazineSpread(0);
+    }
+
+    // ========================================================================
+    // 8. NAVIGASI PAPAN KETIK & WIRELESS CLICKER
+    // ========================================================================
+    document.addEventListener('keydown', function(e) {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+
+      const splashEl = document.getElementById('splashCoverOverlay');
+      if (splashEl && !splashEl.classList.contains('hidden-splash')) {
+        if (['Enter', ' ', 'ArrowRight', 'PageDown'].includes(e.key)) {
+          e.preventDefault();
+          enterPresentationFromSplash();
+        }
+        return;
+      }
+
+      const photoLb = document.getElementById('photoLightboxBackdrop');
+      if (photoLb && photoLb.classList.contains('open')) {
+        if (e.key === 'Escape') { e.preventDefault(); closePhotoLightbox(); }
+        else if (['ArrowRight', 'PageDown', ']'].includes(e.key)) { e.preventDefault(); stepGalleryPhoto(1); syncLightboxPhoto(); }
+        else if (['ArrowLeft', 'PageUp', '['].includes(e.key)) { e.preventDefault(); stepGalleryPhoto(-1); syncLightboxPhoto(); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustLightboxZoom(0.4); }
+        else if (e.key === '-') { e.preventDefault(); adjustLightboxZoom(-0.4); }
+        return;
+      }
+
+      if (flipbookModalBackdrop && flipbookModalBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') { e.preventDefault(); toggleFlipbookModal(false); }
+        else if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); flipMagazinePage(1); }
+        else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); flipMagazinePage(-1); }
+        return;
+      }
+
+      if (scoreModalBackdrop && scoreModalBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') { e.preventDefault(); toggleScoreModal(false); }
+        return;
+      }
+
+      if (drawerBackdrop && drawerBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') { e.preventDefault(); toggleDrawer(false); }
+        return;
+      }
+
+      if (['ArrowRight', 'PageDown', 'ArrowDown', ' ', 'Enter'].includes(e.key)) {
+        e.preventDefault();
+        nextSlide();
+      } else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        showSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        showSlide(slides.length - 1);
+      } else if (e.key === '[') {
+        e.preventDefault();
+        stepGalleryPhoto(-1);
+      } else if (e.key === ']') {
+        e.preventDefault();
+        stepGalleryPhoto(1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullScreenMode();
+      }
+    });
+
+    // ========================================================================
+    // 8B. MODE LAYAR PENUH (FULL SCREEN) TERSINKRONISASI (SAMPUL & BILAH BAWAH)
+    // ========================================================================
+    function syncFullscreenButtonLabels() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const label = isFull ? '⛶ Keluar Layar Penuh' : '⛶ Layar Penuh';
+      ['btnSplashFullscreen', 'btnFullscreen'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = label;
+          if (isFull) {
+            btn.style.background = 'var(--prada-gold-light)';
+            btn.style.color = 'var(--keraton-green)';
+          } else if (id === 'btnSplashFullscreen') {
+            btn.style.background = 'rgba(255,213,79,0.22)';
+            btn.style.color = 'var(--prada-gold-light)';
+          } else {
+            btn.style.background = 'rgba(255,255,255,0.1)';
+            btn.style.color = '#FFFFFF';
+          }
+        }
+      });
+    }
+
+    function toggleFullScreenMode() {
+      const docEl = document.documentElement;
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFull) {
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(docEl)).catch(() => {
+            showTimerToast('ℹ️', 'Mode layar penuh dibatasi oleh pratinjau; buka berkas HTML langsung untuk layar penuh penuh.');
+          });
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenButtonLabels);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButtonLabels);
+
+    // ========================================================================
+    // 9. PENGATUR WAKTU HITUNG MUNDUR 10 MENIT (ALARM MENIT KE-6, 02:00, 01:00)
+    // ========================================================================
+    const TOTAL_PRESENTATION_SECONDS = 10 * 60;
+    let remainingSeconds = TOTAL_PRESENTATION_SECONDS;
+    let timerInterval = null;
+    let isTimerRunning = false;
+    let toastAutoHideTimeout = null;
+
+    function playGentleChime(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const freqs = type === 'end' ? [523.25, 659.25, 783.99, 1046.50] : [587.33, 880.00];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.22);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.22 + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.22);
+          osc.stop(ctx.currentTime + idx * 0.22 + 0.7);
+        });
+      } catch (e) {}
+    }
+
+    function showTimerToast(icon, message, isCritical = false) {
+      const toast = document.getElementById('timerToast');
+      const iconEl = document.getElementById('timerToastIcon');
+      const msgEl = document.getElementById('timerToastMsg');
+      if (!toast || !iconEl || !msgEl) return;
+
+      iconEl.textContent = icon;
+      msgEl.textContent = message;
+      toast.classList.toggle('toast-critical', isCritical);
+      toast.classList.add('show');
+
+      if (toastAutoHideTimeout) clearTimeout(toastAutoHideTimeout);
+      if (!isCritical) {
+        toastAutoHideTimeout = setTimeout(hideTimerToast, 6000);
+      }
+    }
+
+    function hideTimerToast() {
+      const toast = document.getElementById('timerToast');
+      if (toast) toast.classList.remove('show');
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      const formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const display = document.getElementById('timerDisplay');
+      const modalTimerText = document.getElementById('scoreModalTimerText');
+      const widget = document.getElementById('timerWidget');
+      if (display) display.textContent = formattedTime;
+      if (modalTimerText) modalTimerText.textContent = formattedTime;
+      if (widget) {
+        widget.classList.remove('warning', 'critical');
+        if (remainingSeconds <= 60) widget.classList.add('critical');
+        else if (remainingSeconds <= 120) widget.classList.add('warning');
+      }
+    }
+
+    function togglePresentationTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        if (btn) btn.textContent = '▶';
+      } else {
+        if (remainingSeconds <= 0) {
+          remainingSeconds = TOTAL_PRESENTATION_SECONDS;
+          updateTimerUI();
+        }
+        isTimerRunning = true;
+        if (btn) btn.textContent = '⏸';
+
+        timerInterval = setInterval(() => {
+          remainingSeconds--;
+          updateTimerUI();
+
+          if (remainingSeconds === 240) {
+            playGentleChime('warn');
+            showTimerToast('🔔', 'Menit ke-6 tercapai (Sisa waktu 4 menit lagi) — silakan masuk ke pokok capaian & data.');
+          } else if (remainingSeconds === 120) {
+            playGentleChime('warn');
+            showTimerToast('⚠️', 'Perhatian: Sisa waktu presentasi 2 menit lagi.');
+          } else if (remainingSeconds === 60) {
+            playGentleChime('warn');
+            showTimerToast('⏳', 'Sisa waktu 1 menit terakhir — silakan bersiap menuju simpulan.');
+          } else if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            if (btn) btn.textContent = '▶';
+            playGentleChime('end');
+            showTimerToast('🔔', 'Waktu presentasi 10 menit telah selesai!', true);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPresentationTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      remainingSeconds = TOTAL_PRESENTATION_SECONDS;
+      const btn = document.getElementById('timerToggleBtn');
+      if (btn) btn.textContent = '▶';
+      hideTimerToast();
+      updateTimerUI();
+    }
+
+    // Inisialisasi awal saat halaman dimuat
+    window.onload = function() {
+      initSplashLogos();
+      initPermanentEmbeddedVideo();
+      initGalleryPhotos();
+      showSlide(0);
+    };
+
+    // ========================================================================
+    // 10. KONTROL HALAMAN SAMPUL PEMBUKA (JAJARAN LOGO & TOMBOL ENTER)
+    // ========================================================================
+    let activeSplashLogoSlotKey = null;
+    let splashCustomLogosMap = {};
+
+    function enterPresentationFromSplash() {
+      const splash = document.getElementById('splashCoverOverlay');
+      if (splash) splash.classList.add('hidden-splash');
+      currentSlideIndex = 0;
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === 0);
+      });
+      showSlide(0);
+    }
+
+    function openSplashCover() {
+      const splash = document.getElementById('splashCoverOverlay');
+      if (splash) splash.classList.remove('hidden-splash');
+    }
+
+    function triggerSplashLogoUpload(slotKey) {
+      activeSplashLogoSlotKey = slotKey;
+      const input = document.getElementById('splashLogoUploadInput');
+      if (input) input.click();
+    }
+
+    function applySplashLogoDataUrl(slotKey, dataUrl) {
+      const imgEl = document.getElementById(`splashImg_${slotKey}`);
+      const defaultEl = document.getElementById(`splashDefault_${slotKey}`);
+      if (imgEl && dataUrl) {
+        imgEl.src = dataUrl;
+        imgEl.style.display = 'block';
+        if (defaultEl) defaultEl.style.display = 'none';
+        splashCustomLogosMap[slotKey] = dataUrl;
+      }
+    }
+
+    function handleSplashLogoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !activeSplashLogoSlotKey) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        applySplashLogoDataUrl(activeSplashLogoSlotKey, e.target.result);
+        try {
+          localStorage.setItem('siapJawaSplashLogos', JSON.stringify(splashCustomLogosMap));
+        } catch (err) {}
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function lockAndDownloadPermanentLogosHtml() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      let embeddedLogoScript = cloneDoc.querySelector('#embeddedSplashLogosData');
+      if (!embeddedLogoScript) {
+        embeddedLogoScript = cloneDoc.createElement('script');
+        embeddedLogoScript.id = 'embeddedSplashLogosData';
+        cloneDoc.body.appendChild(embeddedLogoScript);
+      }
+      embeddedLogoScript.textContent = `window.__EMBEDDED_SPLASH_LOGOS__ = ${JSON.stringify(splashCustomLogosMap)};`;
+
+      const blob = new Blob(['<!DOCTYPE html>\n' + cloneDoc.outerHTML], { type: 'text/html;charset=utf-8' });
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = 'siap_jawa_presentasi_logo_permanen.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+    }
+
+    function initSplashLogos() {
+      try {
+        if (window.__EMBEDDED_SPLASH_LOGOS__) {
+          splashCustomLogosMap = window.__EMBEDDED_SPLASH_LOGOS__;
+        } else {
+          const saved = localStorage.getItem('siapJawaSplashLogos');
+          if (saved) splashCustomLogosMap = JSON.parse(saved);
+        }
+        Object.keys(splashCustomLogosMap).forEach(key => {
+          applySplashLogoDataUrl(key, splashCustomLogosMap[key]);
+        });
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
